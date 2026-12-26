@@ -517,6 +517,42 @@
       .scan-row { grid-template-columns: 1fr 1fr; }
       .grid-4 { grid-template-columns: 1fr 1fr; }
     }
+
+    /* ================= GB-15: iPhone Safari form input / layout fixes ================= */
+    .grid-2 > *, .grid-3 > *, .grid-4 > *, .psm-grid > *, .cust-row > *, .field { min-width: 0; }
+    .field input, .field select, .field textarea {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      font-size: 16px;
+      -webkit-user-select: text;
+      user-select: text;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+    /* iOS Safari gives the native date pill an intrinsic width that overflows its grid column */
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    input[type="date"]::-webkit-date-and-time-value { text-align: left; min-width: 0; margin: 0; }
+    input[type="date"]::-webkit-datetime-edit { min-width: 0; padding: 0; overflow: hidden; }
+    input[type="date"]::-webkit-calendar-picker-indicator { margin: 0 0 0 2px; padding: 0; }
+    /* Product / Qty / Rate / Amount: 2 columns x 2 rows on phones so each box is wide enough to tap and edit */
+    .grid-4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+    .grid-4 .field input, .grid-4 .field select { padding: 6px 8px; }
+    @media (min-width: 521px) {
+      .grid-4 { grid-template-columns: 1.05fr 1fr 1fr 1.25fr; gap: 5px; }
+    }
+    @media (max-width: 350px) {
+      .grid-4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -719,7 +755,7 @@
         </div>
         <div class="field">
           <label for="timeInput">Bill Time</label>
-          <input type="text" id="timeInput" placeholder="HH:MM" inputmode="numeric">
+          <input type="text" id="timeInput" placeholder="HH:MM" autocomplete="off">
         </div>
       </div>
 
@@ -727,7 +763,7 @@
       <div class="grid-2" id="billVehRow">
         <div class="field">
           <label for="billNoInput">Bill / Inv. No. *</label>
-          <input type="text" id="billNoInput" placeholder="230341226L200260" style="text-transform:uppercase;" oninput="updateTechSummary()" onchange="scheduleDupCheck()">
+          <input type="text" id="billNoInput" placeholder="e.g. L200445" style="text-transform:uppercase;" oninput="updateTechSummary()" onchange="scheduleDupCheck()">
           <div id="shortBillHint" class="mini-hint"></div>
         </div>
         <div class="field">
@@ -752,15 +788,15 @@
         </div>
         <div class="field">
           <label for="qtyInput">Qty (L) *</label>
-          <input type="number" id="qtyInput" step="0.01" inputmode="decimal" oninput="markFieldEdited('qty'); updateAmountHint()" onchange="scheduleDupCheck()">
+          <input type="text" id="qtyInput" inputmode="decimal" autocomplete="off" oninput="markFieldEdited('qty'); updateAmountHint()" onchange="scheduleDupCheck()">
         </div>
         <div class="field">
           <label for="rateInput">Rate (₹) *</label>
-          <input type="number" id="rateInput" step="0.01" inputmode="decimal" oninput="markFieldEdited('rate'); updateAmountHint()">
+          <input type="text" id="rateInput" inputmode="decimal" autocomplete="off" oninput="markFieldEdited('rate'); updateAmountHint()">
         </div>
         <div class="field">
           <label for="amountInput">Amount (₹) *</label>
-          <input type="number" id="amountInput" step="0.01" inputmode="decimal" class="amount-input" placeholder="From bill" oninput="markFieldEdited('amount'); updateAmountHint()">
+          <input type="text" id="amountInput" inputmode="decimal" autocomplete="off" class="amount-input" placeholder="From bill" oninput="markFieldEdited('amount'); updateAmountHint()">
         </div>
       </div>
       <div class="hints-row">
@@ -1579,6 +1615,32 @@
       });
     }
 
+    // ---- GB-15: decimal text inputs (iPhone) + Pass No. amount-leak filter ----
+    /** "1,500.00" / " 16.90 " / "₹700" -> "1500.00" / "16.90" / "700" (commas, spaces, rupee sign removed). */
+    function cleanDecimalText_(v) {
+      return String(v === null || v === undefined ? '' : v).replace(/[,\s₹]/g, '');
+    }
+    function parseDecimalInput_(v) {
+      var n = parseFloat(cleanDecimalText_(v));
+      return isNaN(n) ? 0 : n;
+    }
+
+    /**
+     * Drop any comma-separated Pass No. token that is just the White IOCL bill Amount
+     * (e.g. Pass "2300" on a ₹2,300 bill, or "3132, 700" on a ₹700 bill).
+     */
+    function stripAmountFromPassNo_(passNo, amount) {
+      var p = String(passNo === null || passNo === undefined ? '' : passNo);
+      var amt = parseDecimalInput_(amount);
+      if (!(amt > 0) || !p) return p;
+      var target = String(Math.round(amt));
+      var kept = p.split(',').map(function(s) { return s.trim(); }).filter(Boolean).filter(function(tok) {
+        var d = tok.replace(/^\s*(?:PASS(?:\s*N[O0]\.?)?|P)\s*[:.\-=]?\s*/i, '').replace(/[^0-9]/g, '');
+        return d !== target;
+      });
+      return kept.join(', ');
+    }
+
     // ---- PSM ONE-BY-ONE MERGE (White IOCL bill + Yellow PSM slip, either order) ----
     var PSM_WHITE_FIELDS_ = { dateInput: 'dateIso', billNoInput: 'billNo', qtyInput: 'quantity', rateInput: 'rate', timeInput: 'time', fccInput: 'fccId', fipInput: 'fipNo', nozzleInput: 'nozzleNo' };
     var PSM_YELLOW_FIELDS_ = { receiptNoInput: 'receiptNo', slipNoInput: 'slipNo', passNoInput: 'passNo' };
@@ -1637,6 +1699,8 @@
           out.vehicleInput = yellowVehicles[0];
         }
       }
+      // Both scan orders: once the White bill Amount is known, it must not sit in Pass No.
+      if (out.passNoInput && out.amountInput) out.passNoInput = stripAmountFromPassNo_(out.passNoInput, out.amountInput);
       return out;
     }
 
@@ -1778,7 +1842,7 @@
       document.getElementById('remarksInput').value = '';
       document.getElementById('receiptNoInput').value = parsed.receiptNo || '';
       document.getElementById('slipNoInput').value = parsed.slipNo || '';
-      document.getElementById('passNoInput').value = parsed.passNo || '';
+      document.getElementById('passNoInput').value = stripAmountFromPassNo_(parsed.passNo || '', parsed.amount);
       if (state.mode === 'psm') {
         document.getElementById('customerInput').value = 'PSM';
       } else if (!document.getElementById('customerInput').value.trim()) {
@@ -1910,8 +1974,8 @@
       var el = document.getElementById('amountHint');
       if (!el) return;
       var amtEl = document.getElementById('amountInput');
-      var q = parseFloat(document.getElementById('qtyInput').value) || 0;
-      var r = parseFloat(document.getElementById('rateInput').value) || 0;
+      var q = parseDecimalInput_(document.getElementById('qtyInput').value);
+      var r = parseDecimalInput_(document.getElementById('rateInput').value);
       el.innerHTML = '';
       el.className = 'field-hint';
       if (state.manualEntry && !amtEl.value && q > 0 && r > 0) {
@@ -1921,7 +1985,7 @@
       }
       if (amtEl.value && q > 0 && r > 0) {
         var expected = Math.round(q * r * 100) / 100;
-        if (Math.abs(expected - parseFloat(amtEl.value)) > 1.5) {
+        if (Math.abs(expected - parseDecimalInput_(amtEl.value)) > 1.5) {
           el.className = 'field-hint warn';
           el.textContent = 'Note: Qty × Rate = ₹' + expected.toFixed(2) + ' (bill Amount kept as entered)';
         }
@@ -2342,9 +2406,9 @@
         billNo: document.getElementById('billNoInput').value.trim().toUpperCase(),
         vehicleNo: document.getElementById('vehicleInput').value.trim().toUpperCase(),
         product: document.getElementById('productInput').value,
-        quantity: document.getElementById('qtyInput').value,
-        rate: document.getElementById('rateInput').value,
-        amount: document.getElementById('amountInput').value,
+        quantity: cleanDecimalText_(document.getElementById('qtyInput').value),
+        rate: cleanDecimalText_(document.getElementById('rateInput').value),
+        amount: cleanDecimalText_(document.getElementById('amountInput').value),
         isScanned: state.scanned,
         fccId: document.getElementById('fccInput').value.trim(),
         fipNo: document.getElementById('fipInput').value.trim(),
@@ -2372,9 +2436,9 @@
       if (!payload.dateIso) { showFieldError('dateInput', 'Please enter the Bill Date.'); return; }
       if (!payload.billNo) { showFieldError('billNoInput', 'Please enter the Bill No.'); return; }
       if (payload.product !== 'HSD' && payload.product !== 'MS' && payload.product !== 'XP95' && payload.product !== 'XtraGreen') { showFieldError('productInput', 'Please choose the Product (Diesel or Petrol).'); return; }
-      if (!(parseFloat(payload.quantity) > 0)) { showFieldError('qtyInput', 'Please enter a valid Quantity.'); return; }
-      if (!(parseFloat(payload.rate) > 0)) { showFieldError('rateInput', 'Please enter a valid Rate.'); return; }
-      if (!(parseFloat(payload.amount) > 0)) { showFieldError('amountInput', 'Please enter the Amount printed on the bill.'); return; }
+      if (!(parseDecimalInput_(payload.quantity) > 0)) { showFieldError('qtyInput', 'Please enter a valid Quantity.'); return; }
+      if (!(parseDecimalInput_(payload.rate) > 0)) { showFieldError('rateInput', 'Please enter a valid Rate.'); return; }
+      if (!(parseDecimalInput_(payload.amount) > 0)) { showFieldError('amountInput', 'Please enter the Amount printed on the bill.'); return; }
 
       state.submitting = true;
       var btn = document.getElementById('btnSubmit');
