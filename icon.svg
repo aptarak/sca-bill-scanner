@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Shri Chakra Bill Scanner">
+  <rect width="512" height="512" rx="96" fill="#0b3d91"/>
+  <rect x="150" y="96" width="212" height="300" rx="18" fill="#ffffff"/>
+  <rect x="182" y="140" width="148" height="18" rx="9" fill="#0b3d91"/>
+  <rect x="182" y="182" width="110" height="14" rx="7" fill="#9fb3d9"/>
+  <rect x="182" y="216" width="148" height="14" rx="7" fill="#9fb3d9"/>
+  <rect x="182" y="250" width="90" height="14" rx="7" fill="#9fb3d9"/>
+  <path d="M96 176v-44a36 36 0 0 1 36-36h44M336 96h44a36 36 0 0 1 36 36v44M416 336v44a36 36 0 0 1-36 36h-44M176 416h-44a36 36 0 0 1-36-36v-44" fill="none" stroke="#22c55e" stroke-width="22" stroke-linecap="round"/>
+  <rect x="120" y="300" width="272" height="12" rx="6" fill="#f36f21"/>
+</svg>

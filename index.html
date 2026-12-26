@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SC Scanner">
+  <meta name="application-name" content="SC Scanner">
+  <meta name="theme-color" content="#0b3d91">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>Shri Chakra - IOCL Bill Scanner</title>
+  <style>
+    :root {
+      --navy: #0b3d91;
+      --navy-dark: #072a66;
+      --orange: #f36f21;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a202c;
+      --muted: #5a6577;
+      --border: #d8dee9;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 40px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-dark));
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand { font-weight: 700; font-size: 18px; letter-spacing: 0.2px; }
+    .subbrand { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .mode-pills { display: flex; gap: 6px; }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+    .pill.active { background: var(--orange); color: #fff; }
+    .pill.soon { opacity: 0.65; }
+
+    .container { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e6ebf2;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      min-height: 44px;
+      font-size: 14px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    .hidden { display: none !important; }
+    .preview-wrap {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .preview-wrap img {
+      width: 64px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .preview-meta { font-size: 13px; color: var(--muted); flex: 1; }
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(11,61,145,0.2);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .banner {
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .banner-red { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+    .banner-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+    .banner-green { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .banner-title { font-weight: 700; margin-bottom: 4px; }
+    .confirm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .confirm-check input { width: 20px; height: 20px; margin-top: 1px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11,61,145,0.12);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #c7d2fe;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .dropdown-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1.5px solid var(--navy);
+      border-radius: 10px;
+      margin-top: 4px;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+    .dropdown-item {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:active, .dropdown-item:hover { background: #eff6ff; }
+    .dropdown-badge { font-size: 11px; color: var(--muted); }
+
+    .amount-box {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .amount-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .amount-val { font-size: 22px; font-weight: 800; color: var(--navy); }
+
+    .tech-strip {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .tech-strip summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .scan-key-pill {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: monospace;
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 3px 7px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    .recent-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #eef2f7;
+      font-size: 13px;
+    }
+    .recent-item:last-child { border-bottom: none; }
+    .recent-top { display: flex; justify-content: space-between; font-weight: 700; color: var(--text); }
+    .recent-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .status-dot {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .status-dot.ok { background: var(--green-bg); color: var(--green); }
+
+    /* Bigger scan preview */
+    .preview-wrap { flex-direction: column; align-items: stretch; }
+    .preview-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 380px;
+      object-fit: contain;
+      background: #0f172a;
+    }
+    .preview-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tool-btn {
+      flex: 1 1 30%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tool-btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Customer picker */
+    .picker-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 8px; text-transform: uppercase; letter-spacing: .3px; }
+    .customer-list {
+      max-height: 240px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin-top: 4px;
+      background: #fff;
+    }
+    .customer-list .dropdown-item { min-height: 46px; touch-action: manipulation; }
+    .dropdown-item.selected { background: #e0e7ff; font-weight: 700; }
+    .chip { touch-action: manipulation; min-height: 38px; }
+    .selected-customer {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .selected-customer.none { background: #f1f5f9; color: var(--muted); font-weight: 600; }
+
+    /* Field validation highlight */
+    .field-invalid, input.field-invalid, select.field-invalid {
+      border-color: var(--red) !important;
+      box-shadow: 0 0 0 3px rgba(185,28,28,0.18) !important;
+      background: #fff5f5 !important;
+    }
+    .field-hint { font-size: 11px; margin-top: 3px; color: var(--muted); }
+    .field-hint.warn { color: var(--amber); font-weight: 700; }
+    .field-hint.ok { color: var(--green); font-weight: 600; }
+    .link-btn {
+      border: none; background: none; color: var(--navy); font-weight: 700;
+      text-decoration: underline; padding: 0; font-size: 11px; cursor: pointer;
+    }
+
+    /* In-app toast (replaces alert) */
+    .toast {
+      position: fixed;
+      left: 12px; right: 12px;
+      bottom: 16px;
+      z-index: 100;
+      max-width: 516px;
+      margin: 0 auto;
+      background: #1f2937;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      font-size: 14px;
+    }
+    .toast.error { background: #7f1d1d; }
+    .toast-title { font-weight: 800; font-size: 12px; opacity: .85; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .4px; }
+
+    /* In-app confirm sheet (replaces confirm) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 110;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      background: #fff; width: 100%; max-width: 540px;
+      border-radius: 18px 18px 0 0; padding: 18px 16px 22px;
+    }
+    .sheet h3 { margin: 0 0 6px; color: var(--navy); font-size: 16px; }
+
+    /* Crop overlay */
+    .crop-stage { position: relative; width: 100%; background: #0f172a; border-radius: 10px; overflow: hidden; touch-action: none; }
+    .crop-stage img { display: block; width: 100%; height: auto; }
+    .crop-rect {
+      position: absolute; border: 2px solid #f36f21;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+      touch-action: none;
+    }
+    .crop-handle {
+      position: absolute; width: 30px; height: 30px; border-radius: 50%;
+      background: #f36f21; border: 3px solid #fff; touch-action: none;
+    }
+    .crop-handle.tl { left: -15px; top: -15px; }
+    .crop-handle.tr { right: -15px; top: -15px; }
+    .crop-handle.bl { left: -15px; bottom: -15px; }
+    .crop-handle.br { right: -15px; bottom: -15px; }
+    .raw-ocr {
+      white-space: pre-wrap; word-break: break-word; font-family: monospace; font-size: 12px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-top: 6px;
+      max-height: 260px; overflow: auto;
+    }
+
+    .amount-input { font-weight: 800; color: var(--navy); background: #f0f9ff !important; border-color: #bae6fd !important; }
+    .psm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .psm-grid .field:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .psm-veh input { font-size: 13px; padding-left: 6px; padding-right: 6px; }
+    .psm-veh { grid-template-columns: 1fr 1.35fr; }
+    .ocr-hint { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .ocr-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .ocr-pill.gemini { background: #dcfce7; color: #15803d; }
+    .ocr-pill.drive { background: #f1f5f9; color: #64748b; }
+    .live-scanner { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; flex-direction: column; }
+    .live-scanner.hidden { display: none; }
+    .live-stage { position: relative; flex: 1; overflow: hidden; }
+    .live-stage video, .live-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .live-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .12s; }
+    .live-flash.on { opacity: .85; }
+    .live-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #0f172a; color: #fff; }
+    .live-bar button { border: 0; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px; }
+    .live-shutter { background: #22c55e; color: #052e16; min-width: 120px; }
+    .live-sec { background: #334155; color: #fff; }
+    .veh-badge { margin: -2px 0 6px; padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .veh-badge.ok { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .veh-badge.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+    .veh-badge.info { background: #f1f5f9; color: var(--muted); }
+
+    /* ================= COMPACT MOBILE LAYOUT (360–412px) ================= */
+    .topbar { padding: 6px 10px; }
+    .brand-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .brand { font-size: 15px; white-space: nowrap; }
+    .subbrand { font-size: 10px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+    .pill { padding: 5px 10px; font-size: 12px; }
+    .container { padding: 6px 8px; }
+    .card { padding: 8px 10px; margin-bottom: 6px; border-radius: 12px; }
+    .card-title { font-size: 13px; margin: 0 0 6px 0; }
+    .banner { padding: 8px 10px; margin-bottom: 6px; font-size: 13px; }
+
+    .scan-row { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1.2fr; gap: 5px; }
+    .sbtn {
+      min-height: 40px; padding: 6px 4px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--navy); font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;
+    }
+    .sbtn-primary { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .sbtn-chip { font-size: 12px; background: #f1f5f9; }
+    .sbtn-chip.on { background: #e0e7ff; border-color: #a5b4fc; }
+    .scan-sub { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+    .preview-wrap { margin-top: 6px; flex-direction: row; align-items: stretch; gap: 8px; padding: 6px; }
+    .preview-wrap img { width: 64px; height: 84px; object-fit: cover; flex: 0 0 auto; cursor: zoom-in; background: #0f172a; }
+    .preview-side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    .preview-meta { font-size: 12px; }
+    .preview-tools { display: flex; gap: 4px; margin-top: 0; }
+    .tool-btn { flex: 1 1 0; min-height: 34px; padding: 4px 4px; font-size: 12px; border-radius: 8px; }
+
+    .zoom-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 120; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .zoom-overlay img { max-width: 100%; max-height: 92vh; object-fit: contain; }
+    .zoom-hint { color: #fff; font-size: 12px; margin-top: 6px; opacity: .8; }
+
+    .form-card .field { margin-bottom: 6px; }
+    .field label { font-size: 10.5px; margin-bottom: 2px; letter-spacing: .3px; }
+    .field input, .field select { min-height: 40px; padding: 6px 8px; font-size: 16px; border-radius: 8px; }
+    .grid-2 { gap: 6px; }
+    .grid-3 { gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: 1.05fr 1fr 1fr 1.25fr; gap: 5px; }
+    .grid-4 .field input, .grid-4 .field select { padding: 6px 5px; }
+    .amount-compact {
+      min-height: 40px; display: flex; align-items: center; justify-content: flex-end;
+      padding: 4px 6px; border-radius: 8px; background: #f0f9ff; border: 1.5px solid #bae6fd;
+      font-weight: 800; color: var(--navy); font-size: 15px; white-space: nowrap; overflow: hidden;
+    }
+    .hints-row { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: -2px 0 6px; }
+    .field-hint { font-size: 10.5px; margin-top: 0; }
+    .mini-hint { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    .chips-scroll { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; margin-top: 3px; scrollbar-width: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chips-scroll .chip { flex: 0 0 auto; white-space: nowrap; }
+    .chip { padding: 5px 10px; font-size: 12.5px; min-height: 32px; }
+    .chips-veh { margin: -2px 0 6px; }
+    .chips-veh:empty { display: none; }
+    .cust-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px; margin-top: 5px; }
+    .customer-list { max-height: 180px; }
+    .selected-customer { margin-top: 4px; padding: 4px 8px; font-size: 12.5px; border-radius: 8px; }
+    .psm-box { background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 6px 8px 2px; margin-bottom: 6px; }
+    .psm-title { font-size: 11px; font-weight: 700; color: #854d0e; margin-bottom: 4px; }
+    .tech-strip { padding: 6px 8px; margin-bottom: 6px; }
+    .tech-strip.inner { border: none; padding: 0; margin: 0; background: transparent; }
+    .tech-strip summary { font-size: 12px; }
+    .submit-row { display: grid; grid-template-columns: 0.55fr 1.45fr; gap: 6px; }
+    .submit-row .btn { min-height: 46px; font-size: 15px; }
+    .recent-card summary { margin-bottom: 0; list-style: none; }
+    .recent-card summary::-webkit-details-marker { display: none; }
+    @media (max-width: 350px) {
+      .scan-row { grid-template-columns: 1fr 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand-wrap">
+        <span class="brand">Shri Chakra Scanner</span>
+        <span class="subbrand" id="sheetSubtitle">Loading...</span>
+      </div>
+      <div class="mode-pills">
+        <button type="button" class="pill active" id="pillOthers" onclick="switchMode('others')" style="border:none;cursor:pointer;">Others</button>
+        <button type="button" class="pill soon" id="pillPsm" onclick="switchMode('psm')" style="border:none;cursor:pointer;">PSM (2 Bills)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appToast" class="toast hidden" role="status" aria-live="polite">
+    <div class="toast-title">Shri Chakra Bill Scanner</div>
+    <div id="appToastMsg"></div>
+  </div>
+
+  <div id="confirmSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <h3>Shri Chakra Bill Scanner</h3>
+      <div id="confirmSheetMsg" style="font-size:14px;margin-bottom:14px;"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline" id="confirmSheetNo">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmSheetYes">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tap-to-zoom preview -->
+  <div id="zoomOverlay" class="zoom-overlay hidden">
+    <img id="zoomImg" alt="Bill zoom">
+    <div class="zoom-hint">Tap anywhere to close</div>
+  </div>
+
+  <div class="container">
+    <!-- PIN Gate Card (shown only when APP_PIN is set in Script Properties) -->
+    <div id="pinCard" class="card hidden">
+      <div class="card-title"><span>🔒 Operator Access</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Enter your Shri Chakra scanner PIN (saved on this phone so you only enter it once).</p>
+      <div class="field">
+        <label for="operatorNameInput">Your Name (optional, logged in ScanLog)</label>
+        <input type="text" id="operatorNameInput" placeholder="e.g. Manager / Operator">
+      </div>
+      <div class="field">
+        <label for="pinInput">Scanner PIN *</label>
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN">
+      </div>
+      <div id="pinError" class="banner banner-red hidden"></div>
+      <button class="btn btn-primary" onclick="submitPin()">🔓 Unlock Scanner</button>
+    </div>
+
+    <!-- PSM Not Configured Notice -->
+    <div id="psmNoticeCard" class="card hidden">
+      <div class="banner banner-amber" style="margin-bottom:10px;">
+        <div class="banner-title">PSM mode is not enabled yet</div>
+        <div id="psmNoticeMsg">PSM mode is not enabled yet. Please ask the owner to enable PSM scanning, then tap PSM (2 Bills) again.</div>
+      </div>
+      <button class="btn btn-primary" onclick="switchMode('others')">← Back to Others Credit</button>
+    </div>
+
+    <!-- Loading / Error Banner -->
+    <div id="backendBanner" class="banner banner-amber hidden" role="alert"></div>
+    <div id="globalError" class="banner banner-red hidden"></div>
+
+    <!-- Success Card (shown after submit) -->
+    <div id="successCard" class="card hidden">
+      <div class="banner banner-green" style="margin-bottom:12px;">
+        <div class="banner-title">✅ Entry Saved Successfully!</div>
+        <div id="successDetails"></div>
+      </div>
+      <button class="btn btn-primary" onclick="resetForNextScan()">📷 Scan Next Bill</button>
+    </div>
+
+    <!-- Step 1: Compact scan controls -->
+    <div id="scanCard" class="card scan-card">
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(this)">
+      <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageFile(this)">
+
+      <div class="scan-row">
+        <button type="button" class="sbtn sbtn-primary" id="btnScanCamera" onclick="openLiveScanner()">📷 Camera</button>
+        <button type="button" class="sbtn" onclick="document.getElementById('galleryInput').click()">🖼️ Gallery</button>
+        <button type="button" class="sbtn" onclick="openManualEntry()">✏️ Manual</button>
+        <button type="button" class="sbtn sbtn-chip on" id="btnEnhanceToggle">✨ Enhance ON</button>
+      </div>
+      <div class="scan-sub">
+        <span id="scanCardTitle">1. Scan IOCL Thermal Bill</span>
+        <span class="status-dot" id="ocrEngineBadge">OCR Ready</span>
+      </div>
+      <div id="ocrEngineHint" class="ocr-hint hidden"></div>
+
+      <div id="previewBox" class="preview-wrap hidden">
+        <img id="previewImg" alt="Bill preview" title="Tap to zoom">
+        <div class="preview-side">
+          <div class="preview-meta" id="previewStatus">Preparing image...</div>
+          <div class="preview-tools">
+            <button type="button" class="tool-btn" id="btnZoom">🔍 Zoom</button>
+            <button type="button" class="tool-btn" id="btnCrop">✂️ Crop</button>
+            <button type="button" class="tool-btn" id="btnRescan">🔄 Re-scan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual crop editor -->
+      <div id="cropEditor" class="hidden" style="margin-top:8px;">
+        <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">Drag the orange corners to fit the receipt edges</div>
+        <div class="crop-stage" id="cropStage">
+          <img id="cropImg" alt="Crop source">
+          <div class="crop-rect" id="cropRect">
+            <div class="crop-handle tl" data-corner="tl"></div>
+            <div class="crop-handle tr" data-corner="tr"></div>
+            <div class="crop-handle bl" data-corner="bl"></div>
+            <div class="crop-handle br" data-corner="br"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="btnCropCancel">Cancel</button>
+          <button type="button" class="btn btn-navy" id="btnCropApply">Apply Crop &amp; Re-scan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Compact Review & Confirm Form -->
+    <div id="formCard" class="card form-card hidden">
+      <div class="card-title">
+        <span id="formCardTitle">2. Select Customer &amp; Confirm</span>
+        <span class="status-dot ok" id="dupBadge">Checking...</span>
+      </div>
+
+      <!-- Duplicate Block / Warning Banner -->
+      <div id="dupBanner" class="banner hidden">
+        <div class="banner-title" id="dupBannerTitle"></div>
+        <div id="dupBannerMsg"></div>
+        <label id="warnOverrideWrap" class="confirm-check hidden">
+          <input type="checkbox" id="warnOverrideChk" onchange="updateSubmitState()">
+          <span>I verified this is a separate bill (different nozzle) and want to submit it.</span>
+        </label>
+      </div>
+
+      <!-- OCR Warnings -->
+      <div id="ocrWarnBanner" class="banner banner-amber hidden"></div>
+
+      <!-- PSM Yellow Indent Slip Fields (shown only in PSM mode) -->
+      <div id="psmFieldsWrap" class="hidden psm-box">
+        <div class="psm-title">📄 Yellow PSM Indent Slip</div>
+        <div class="psm-grid">
+          <div class="field">
+            <label for="receiptNoInput">Receipt No. *</label>
+            <input type="text" id="receiptNoInput" inputmode="numeric" placeholder="e.g. 12493" onchange="scheduleDupCheck()">
+          </div>
+          <div class="field">
+            <label for="slipNoInput">Slip No. *</label>
+            <input type="text" id="slipNoInput" placeholder="e.g. 09T001097, 09T001098" autocapitalize="characters" onchange="scheduleDupCheck()">
+          </div>
+          <div class="field">
+            <label for="passNoInput">Pass No. *</label>
+            <input type="text" id="passNoInput" placeholder="e.g. 3283, 3325">
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Picker (Primary User Action) -->
+      <div class="field" id="customerFieldWrap">
+        <label for="customerSelect">Customer *</label>
+        <div id="topCustomerChips" class="chips chips-scroll"></div>
+        <div class="cust-row">
+          <select id="customerSelect">
+            <option value="">— Select customer —</option>
+          </select>
+          <input type="text" id="customerInput" placeholder="Search / new" autocomplete="off"
+                 autocapitalize="words" autocorrect="off" spellcheck="false">
+        </div>
+        <div id="customerDropdown" class="customer-list hidden"></div>
+        <div id="selectedCustomerPill" class="selected-customer none">No customer selected yet</div>
+      </div>
+
+      <!-- Row 1: Date | Bill Time -->
+      <div class="grid-2">
+        <div class="field">
+          <label for="dateInput">Bill Date *</label>
+          <input type="date" id="dateInput" onchange="scheduleDupCheck()">
+        </div>
+        <div class="field">
+          <label for="timeInput">Bill Time</label>
+          <input type="text" id="timeInput" placeholder="HH:MM" inputmode="numeric">
+        </div>
+      </div>
+
+      <!-- Row 2: Bill No | Vehicle No -->
+      <div class="grid-2" id="billVehRow">
+        <div class="field">
+          <label for="billNoInput">Bill / Inv. No. *</label>
+          <input type="text" id="billNoInput" placeholder="230341226L200260" style="text-transform:uppercase;" oninput="updateTechSummary()" onchange="scheduleDupCheck()">
+          <div id="shortBillHint" class="mini-hint"></div>
+        </div>
+        <div class="field">
+          <label for="vehicleInput">Vehicle No.</label>
+          <input type="text" id="vehicleInput" placeholder="TN46AB3967" style="text-transform:uppercase;">
+        </div>
+      </div>
+      <div id="vehicleChips" class="chips chips-scroll chips-veh"></div>
+        <div id="vehMatchBadge" class="veh-badge hidden"></div>
+
+      <!-- Row 3: Product | Qty | Rate | Amount -->
+      <div class="grid-4">
+        <div class="field">
+          <label for="productInput">Product *</label>
+          <select id="productInput" onchange="onProductChange()">
+            <option value="">Select</option>
+            <option value="HSD">Diesel</option>
+            <option value="MS">Petrol</option>
+            <option value="XP95">XP95</option>
+            <option value="XtraGreen">XtraGrn</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qtyInput">Qty (L) *</label>
+          <input type="number" id="qtyInput" step="0.01" inputmode="decimal" oninput="markFieldEdited('qty'); updateAmountHint()" onchange="scheduleDupCheck()">
+        </div>
+        <div class="field">
+          <label for="rateInput">Rate (₹) *</label>
+          <input type="number" id="rateInput" step="0.01" inputmode="decimal" oninput="markFieldEdited('rate'); updateAmountHint()">
+        </div>
+        <div class="field">
+          <label for="amountInput">Amount (₹) *</label>
+          <input type="number" id="amountInput" step="0.01" inputmode="decimal" class="amount-input" placeholder="From bill" oninput="markFieldEdited('amount'); updateAmountHint()">
+        </div>
+      </div>
+      <div class="hints-row">
+        <span class="field-hint" id="qtyHint"></span>
+        <span class="field-hint" id="rateHint"></span>
+        <span class="field-hint" id="printedAmountHint"></span>
+        <span class="field-hint" id="amountHint"></span>
+      </div>
+
+      <!-- More details accordion (closed by default) -->
+      <details class="tech-strip" id="moreDetails">
+        <summary>More details (FCC / FIP / Nozzle / Remarks / Raw OCR) · <span id="techSummaryText">Tap to view/edit</span></summary>
+        <details class="tech-strip inner" id="techDetails">
+          <summary style="display:none"></summary>
+          <div class="grid-3" style="margin-top:8px;">
+            <div class="field">
+              <label for="fccInput">FCC ID</label>
+              <input type="text" id="fccInput" inputmode="numeric" onchange="scheduleDupCheck()">
+            </div>
+            <div class="field">
+              <label for="fipInput">FIP No.</label>
+              <input type="text" id="fipInput" inputmode="numeric" onchange="scheduleDupCheck()">
+            </div>
+            <div class="field">
+              <label for="nozzleInput">Nozzle No.</label>
+              <input type="text" id="nozzleInput" inputmode="numeric" onchange="scheduleDupCheck()">
+            </div>
+          </div>
+          <div class="scan-key-pill" id="scanKeyDisplay">ScanKey: —</div>
+        </details>
+        <div class="field" style="margin-top:8px;">
+          <label for="remarksInput">Remarks (optional)</label>
+          <input type="text" id="remarksInput" placeholder="Internal note if any...">
+        </div>
+        <details class="tech-strip inner" id="rawOcrDetails">
+          <summary>🔍 View Raw OCR Text</summary>
+          <div class="raw-ocr" id="rawOcrText">No scan yet.</div>
+        </details>
+      </details>
+
+      <!-- Inline validation banner (replaces alert) -->
+      <div id="formError" class="banner banner-red hidden"></div>
+
+      <!-- Submit & Rescan Buttons -->
+      <div class="submit-row">
+        <button type="button" class="btn btn-outline btn-cancel" onclick="resetForNextScan()">Cancel</button>
+        <button class="btn btn-green" id="btnSubmit" onclick="submitForm()">✅ Confirm &amp; Submit</button>
+      </div>
+    </div>
+
+    <!-- Recent Scans Drawer -->
+    <details class="card recent-card">
+      <summary class="card-title" style="cursor:pointer;">
+        <span>Recent Scanned Entries</span>
+        <span class="status-dot" id="recentCountBadge">0</span>
+      </summary>
+      <div id="recentList" style="font-size:13px;color:var(--muted);">Loading recent scans...</div>
+    </details>
+  </div>
+
+  <script>
+    var INITIAL_MODE = (function() { try { var m = String(new URLSearchParams(window.location.search).get('mode') || '').toLowerCase(); return m === 'psm' ? 'psm' : 'others'; } catch (e) { return 'others'; } })();
+    // ---- SERVER BRIDGE: google.script.run inside Apps Script, fetch() JSON API on GitHub Pages ----
+    var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxymVUyJyACu29TgZFAnr3mbuUefZAK5a4f4gzoNmnuYQ7BpuAPaPQQ96XU9C6XjZV5/exec';
+    var BACKEND_UPDATE_MSG = 'Backend update needed: paste the updated Code.gs in Apps Script and deploy a New version.';
+
+    function isAppsScriptHost_() {
+      return typeof google !== 'undefined' && google && google.script && google.script.run;
+    }
+
+    function resolveApiUrl_() {
+      try {
+        var q = new URLSearchParams(window.location.search).get('api');
+        // Only allow Google Apps Script URLs as an override.
+        if (q && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)$/.test(q)) return q;
+      } catch (e) {}
+      return DEFAULT_API_URL;
+    }
+    var API_URL = resolveApiUrl_();
+
+    function showBackendBanner_(msg) {
+      var el = document.getElementById('backendBanner');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function postToBackend_(action, args) {
+      if (typeof fetch !== 'function') return Promise.reject(new Error('This browser is too old. Please update Chrome or Safari.'));
+      return fetch(API_URL, {
+        method: 'POST',
+        // text/plain keeps this a CORS "simple request" (no OPTIONS preflight, which Apps Script rejects).
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, args: args || [], pin: state.pin || '' }),
+        redirect: 'follow'
+      }).then(function(resp) {
+        return resp.text().then(function(text) {
+          var data = null;
+          try { data = JSON.parse(text); } catch (e) { data = null; }
+          if (!data || typeof data !== 'object') {
+            showBackendBanner_(BACKEND_UPDATE_MSG);
+            throw new Error(BACKEND_UPDATE_MSG);
+          }
+          showBackendBanner_('');
+          if (data.ok !== true) throw new Error(data.error || 'Backend error.');
+          return data.result;
+        });
+      }, function() {
+        throw new Error('Could not reach the scanner backend. Check your internet connection and try again.');
+      });
+    }
+
+    /** Promise-style call: uses google.script.run inside Apps Script, otherwise the JSON API. */
+    function callServer_(action, args) {
+      args = args || [];
+      if (isAppsScriptHost_()) {
+        return new Promise(function(resolve, reject) {
+          var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+          runner[action].apply(runner, args);
+        });
+      }
+      return postToBackend_(action, args);
+    }
+
+    /** Chain-style runner with the same shape as google.script.run (withSuccessHandler / withFailureHandler / fn). */
+    function serverRun_() {
+      if (isAppsScriptHost_()) return google.script.run;
+      var ok = null, fail = null;
+      var api = {
+        withSuccessHandler: function(fn) { ok = fn; return api; },
+        withFailureHandler: function(fn) { fail = fn; return api; }
+      };
+      ['getAppConfig', 'getFormOptions', 'scanBillImage', 'checkDuplicate', 'submitCreditEntry', 'verifyPin'].forEach(function(name) {
+        api[name] = function() {
+          var args = Array.prototype.slice.call(arguments);
+          callServer_(name, args).then(
+            function(res) { if (ok) ok(res); },
+            function(err) { if (fail) fail(err instanceof Error ? err : new Error(String(err))); }
+          );
+        };
+      });
+      return api;
+    }
+
+    var state = {
+      mode: INITIAL_MODE,
+      pin: (window.localStorage && localStorage.getItem('sc_scanner_pin')) || '',
+      operatorName: (window.localStorage && localStorage.getItem('sc_scanner_op')) || '',
+      psmConfigured: false,
+      customers: [],
+      latestRates: { HSD: null, MS: null },
+      recentScans: [],
+      duplicate: { status: 'OK', message: '' },
+      parsedMeta: { atot: '', vtot: '', printedAmount: '' },
+      dupTimer: null,
+      submitting: false,
+      rawOcrText: '',
+      manualEntry: false,
+      scanned: false,
+      ioclVehicleNo: '',
+      customerFilterActive: false
+    };
+
+    window.addEventListener('DOMContentLoaded', function() {
+      bindCustomerPicker();
+      bindCropEditor();
+      bindFieldClearHighlights();
+      loadOptions();
+    });
+
+    function submitPin() {
+      var pin = document.getElementById('pinInput').value.trim();
+      var op = document.getElementById('operatorNameInput').value.trim();
+      var errEl = document.getElementById('pinError');
+      errEl.classList.add('hidden');
+      if (!pin) { errEl.textContent = 'Please enter the PIN.'; errEl.classList.remove('hidden'); return; }
+      state.pin = pin;
+      state.operatorName = op;
+      try { localStorage.setItem('sc_scanner_pin', pin); localStorage.setItem('sc_scanner_op', op); } catch (e) {}
+      loadOptions();
+    }
+
+    function switchMode(newMode) {
+      if (newMode !== 'others' && newMode !== 'psm') return;
+      state.mode = newMode;
+      updateModeUi();
+      resetForNextScan();
+      loadOptions();
+    }
+
+    function updateModeUi() {
+      var isPsm = state.mode === 'psm';
+      document.getElementById('pillOthers').className = 'pill ' + (isPsm ? 'soon' : 'active');
+      document.getElementById('pillPsm').className = 'pill ' + (isPsm ? 'active' : (state.psmConfigured ? 'soon' : 'soon'));
+      document.getElementById('scanCardTitle').textContent = isPsm ? '1. Scan 2 Bills Side-by-Side (IOCL + Yellow PSM)' : '1. Scan IOCL Thermal Bill';
+      document.getElementById('psmFieldsWrap').classList.toggle('hidden', !isPsm);
+      document.getElementById('customerFieldWrap').classList.toggle('hidden', isPsm);
+      document.getElementById('billVehRow').classList.toggle('psm-veh', isPsm);
+      document.getElementById('vehicleInput').placeholder = isPsm ? 'e.g. TN32S8076, TN25H7317' : 'TN46AB3967';
+      if (typeof updateOcrHint_ === 'function') updateOcrHint_();
+    }
+
+    function loadOptions() {
+      updateModeUi();
+      serverRun_()
+        .withSuccessHandler(function(res) {
+          if (res && res.needsPin) {
+            document.getElementById('pinCard').classList.remove('hidden');
+            document.getElementById('scanCard').classList.add('hidden');
+            document.getElementById('formCard').classList.add('hidden');
+            document.getElementById('psmNoticeCard').classList.add('hidden');
+            if (state.operatorName) document.getElementById('operatorNameInput').value = state.operatorName;
+            if (res.error) {
+              var pe = document.getElementById('pinError');
+              pe.textContent = res.error; pe.classList.remove('hidden');
+            }
+            return;
+          }
+          document.getElementById('pinCard').classList.add('hidden');
+          if (!res || !res.ok) {
+            showGlobalError((res && res.error) || 'Failed to load sheet options.');
+            return;
+          }
+          state.psmConfigured = Boolean(res.psmConfigured);
+          if (res.modeDisabled) {
+            document.getElementById('scanCard').classList.add('hidden');
+            document.getElementById('formCard').classList.add('hidden');
+            document.getElementById('psmNoticeMsg').textContent = res.message || 'Add PSM_SPREADSHEET_ID in Script Properties to enable PSM mode.';
+            document.getElementById('psmNoticeCard').classList.remove('hidden');
+            document.getElementById('sheetSubtitle').textContent = 'PSM Mode (Phase 2 — Not configured yet)';
+            return;
+          }
+          document.getElementById('psmNoticeCard').classList.add('hidden');
+          document.getElementById('scanCard').classList.remove('hidden');
+          state.customers = res.customers || [];
+          state.latestRates = res.latestRates || {};
+          state.recentScans = res.recentScans || [];
+          document.getElementById('sheetSubtitle').textContent =
+            res.sheetInfo.tabName + (res.sheetInfo.fy ? (' · FY ' + res.sheetInfo.fy) : '');
+          renderOcrEngineBadge_(res);
+          renderTopCustomerChips();
+          renderRecentScans();
+        })
+        .withFailureHandler(function(err) {
+          showGlobalError('Could not connect to spreadsheet: ' + (err && err.message ? err.message : err));
+        })
+        .getAppConfig(state.mode, state.pin);
+    }
+
+    function showGlobalError(msg) {
+      var el = document.getElementById('globalError');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    // ---- IN-APP MESSAGES (replaces window.alert / window.confirm, which show the script.google.com URL on mobile) ----
+    var toastTimer = null;
+    function showToast(msg, kind, ms) {
+      var t = document.getElementById('appToast');
+      document.getElementById('appToastMsg').textContent = msg || '';
+      t.className = 'toast' + (kind === 'error' ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { t.classList.add('hidden'); }, ms || 4500);
+    }
+
+    function showConfirmSheet(msg, onYes) {
+      var sheet = document.getElementById('confirmSheet');
+      document.getElementById('confirmSheetMsg').textContent = msg;
+      sheet.classList.remove('hidden');
+      var yes = document.getElementById('confirmSheetYes');
+      var no = document.getElementById('confirmSheetNo');
+      yes.onclick = function() { sheet.classList.add('hidden'); if (onYes) onYes(); };
+      no.onclick = function() { sheet.classList.add('hidden'); };
+    }
+
+    function clearFieldHighlights() {
+      var bad = document.querySelectorAll('.field-invalid');
+      for (var i = 0; i < bad.length; i++) bad[i].classList.remove('field-invalid');
+      var fe = document.getElementById('formError');
+      fe.classList.add('hidden');
+    }
+
+    function showFieldError(inputId, msg) {
+      clearFieldHighlights();
+      var el = document.getElementById(inputId);
+      var fe = document.getElementById('formError');
+      fe.innerHTML = '<div class="banner-title">Shri Chakra Bill Scanner</div>' + escapeHtml(msg);
+      fe.classList.remove('hidden');
+      if (el) {
+        el.classList.add('field-invalid');
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+        setTimeout(function() { try { el.focus({ preventScroll: true }); } catch (e2) { try { el.focus(); } catch (e3) {} } }, 350);
+      }
+      showToast(msg, 'error');
+    }
+
+    // ---- IMAGE CAPTURE + DRIVE-SCANNER-STYLE ENHANCEMENT ----
+    var scanImg = {
+      sourceCanvas: null,   // downscaled original (color)
+      manualCrop: null,     // {x0,y0,x1,y1} normalized 0..1 on sourceCanvas, set by crop editor
+      enhance: true,
+      lastUpload: '',
+      busy: false
+    };
+
+    function setEnhanceUi() {
+      var b = document.getElementById('btnEnhanceToggle');
+      b.textContent = scanImg.enhance ? '✨ Enhance ON' : '🖼️ Original';
+      b.className = 'sbtn sbtn-chip' + (scanImg.enhance ? ' on' : '');
+    }
+
+    function handleImageFile(input) {
+      if (!input.files || !input.files[0]) return;
+      var file = input.files[0];
+      input.value = ''; // allow re-selecting same file
+      showGlobalError('');
+      clearFieldHighlights();
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('cropEditor').classList.add('hidden');
+
+      var previewBox = document.getElementById('previewBox');
+      var previewStatus = document.getElementById('previewStatus');
+      previewBox.classList.remove('hidden');
+      previewStatus.innerHTML = '<span class="spinner"></span> Loading photo...';
+      scanImg.manualCrop = null;
+
+      loadImageFileToCanvas(file, function(err, canvas) {
+        if (err) {
+          previewStatus.textContent = 'Could not read image: ' + err;
+          return;
+        }
+        scanImg.sourceCanvas = canvas;
+        processAndScan();
+      });
+    }
+
+    function loadImageFileToCanvas(file, cb) {
+      var reader = new FileReader();
+      reader.onerror = function() { cb('File read error'); };
+      reader.onload = function(ev) {
+        var dataUrl = ev.target.result;
+        var done = function(img) {
+          var maxW = 1800, maxH = 2600;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var ratio = Math.min(1, maxW / w, maxH / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cb(null, canvas);
+        };
+        var img = new Image();
+        img.onload = function() { done(img); };
+        img.onerror = function() {
+          // Fallback for formats <img> can't decode but createImageBitmap can
+          if (window.createImageBitmap) {
+            createImageBitmap(file).then(done, function() { cb('Invalid image'); });
+          } else cb('Invalid image');
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function processAndScan() {
+      if (!scanImg.sourceCanvas) return;
+      var previewImg = document.getElementById('previewImg');
+      var previewStatus = document.getElementById('previewStatus');
+      previewStatus.innerHTML = '<span class="spinner"></span> ' + (scanImg.enhance ? 'Enhancing scan (auto-crop + crisp B&W)...' : 'Preparing original photo...');
+
+      var out;
+      try {
+        out = buildScanCanvas(scanImg.sourceCanvas, scanImg.enhance, scanImg.manualCrop, state.mode);
+      } catch (e) {
+        out = { canvas: scanImg.sourceCanvas, note: 'Enhancement skipped' };
+      }
+      var dataUrl = out.canvas.toDataURL('image/jpeg', 0.92);
+      scanImg.lastUpload = dataUrl;
+      previewImg.src = dataUrl;
+      previewStatus.innerHTML = '<span class="spinner"></span> Reading IOCL bill... (' + escapeHtml(out.note || '') + ')';
+      sendToOcr(dataUrl);
+    }
+
+    function sendToOcr(dataUrl) {
+      var previewStatus = document.getElementById('previewStatus');
+      scanImg.busy = true;
+      serverRun_()
+        .withSuccessHandler(function(res) {
+          scanImg.busy = false;
+          if (!res || !res.ok) {
+            previewStatus.textContent = '⚠️ ' + ((res && res.error) || 'OCR failed');
+            showToast((res && res.error) || 'OCR failed. You can enter the bill manually.', 'error');
+            openManualEntry();
+            return;
+          }
+          previewStatus.textContent = '✓ Scanned via ' + res.engine + (scanImg.enhance ? ' · Enhanced B&W' : ' · Original');
+          state.rawOcrText = res.rawTextPreview || '';
+          populateFormFromScan(res.parsed, res.duplicate);
+        })
+        .withFailureHandler(function(e) {
+          scanImg.busy = false;
+          previewStatus.textContent = '⚠️ Scan error: ' + (e && e.message ? e.message : e);
+          showToast('Scan error: ' + (e && e.message ? e.message : e), 'error');
+          openManualEntry();
+        })
+        .scanBillImage(buildScanPayload_(dataUrl));
+    }
+
+    function getGray_(canvas) {
+      var w = canvas.width, h = canvas.height;
+      var d = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      var g = new Float32Array(w * h);
+      for (var i = 0, p = 0; i < d.length; i += 4, p++) {
+        g[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      }
+      return g;
+    }
+
+    /** Auto-detect the bright receipt paper against a darker table/background. Returns pixel rect or null. */
+    function detectReceiptBounds_(gray, w, h) {
+      // Work on a small version for speed
+      var sw = Math.min(w, 240), sh = Math.max(1, Math.round(h * sw / w));
+      var small = new Float32Array(sw * sh);
+      for (var y = 0; y < sh; y++) {
+        var sy = Math.min(h - 1, Math.floor(y * h / sh));
+        for (var x = 0; x < sw; x++) {
+          var sx = Math.min(w - 1, Math.floor(x * w / sw));
+          small[y * sw + x] = gray[sy * w + sx];
+        }
+      }
+      // Border brightness (outer 4% frame) vs overall
+      var border = [];
+      var fx = Math.max(1, Math.round(sw * 0.04)), fy = Math.max(1, Math.round(sh * 0.04));
+      for (var yy = 0; yy < sh; yy++) for (var xx = 0; xx < sw; xx++) {
+        if (xx < fx || xx >= sw - fx || yy < fy || yy >= sh - fy) border.push(small[yy * sw + xx]);
+      }
+      border.sort(function(a, b) { return a - b; });
+      var borderMed = border[Math.floor(border.length / 2)];
+      var all = Array.prototype.slice.call(small).sort(function(a, b) { return a - b; });
+      var p85 = all[Math.floor(all.length * 0.85)];
+      // Background must be clearly darker than paper
+      if (!(p85 - borderMed > 35) || borderMed > 175) return null;
+      var thr = borderMed + (p85 - borderMed) * 0.5;
+
+      var rowCount = new Float32Array(sh), colCount = new Float32Array(sw);
+      for (var y2 = 0; y2 < sh; y2++) for (var x2 = 0; x2 < sw; x2++) {
+        if (small[y2 * sw + x2] >= thr) { rowCount[y2]++; colCount[x2]++; }
+      }
+      function span(counts, n, minFrac) {
+        var a = -1, b = -1;
+        for (var i = 0; i < n; i++) if (counts[i] >= minFrac * n) { if (a < 0) a = i; b = i; }
+        return [a, b];
+      }
+      var rs = span(rowCount, sw, 0.18);
+      if (rs[0] < 0) return null;
+      // columns measured only within detected rows
+      var colIn = new Float32Array(sw);
+      for (var y3 = rs[0]; y3 <= rs[1]; y3++) for (var x3 = 0; x3 < sw; x3++) if (small[y3 * sw + x3] >= thr) colIn[x3]++;
+      var cs = span(colIn, rs[1] - rs[0] + 1, 0.25);
+      if (cs[0] < 0) return null;
+
+      var bx0 = cs[0] / sw, bx1 = (cs[1] + 1) / sw, by0 = rs[0] / sh, by1 = (rs[1] + 1) / sh;
+      var area = (bx1 - bx0) * (by1 - by0);
+      if (area < 0.08 || area > 0.985) return null;
+      var padX = 0.015, padY = 0.012;
+      bx0 = Math.max(0, bx0 - padX); bx1 = Math.min(1, bx1 + padX);
+      by0 = Math.max(0, by0 - padY); by1 = Math.min(1, by1 + padY);
+      return {
+        x: Math.floor(bx0 * w), y: Math.floor(by0 * h),
+        w: Math.max(1, Math.ceil((bx1 - bx0) * w)), h: Math.max(1, Math.ceil((by1 - by0) * h))
+      };
+    }
+
+    function boxBlur_(src, w, h, r) {
+      // Separable box blur via integral image
+      var integ = new Float64Array((w + 1) * (h + 1));
+      for (var y = 0; y < h; y++) {
+        var rowSum = 0;
+        for (var x = 0; x < w; x++) {
+          rowSum += src[y * w + x];
+          integ[(y + 1) * (w + 1) + (x + 1)] = integ[y * (w + 1) + (x + 1)] + rowSum;
+        }
+      }
+      var out = new Float32Array(w * h);
+      for (var yy = 0; yy < h; yy++) {
+        var y0 = Math.max(0, yy - r), y1 = Math.min(h - 1, yy + r);
+        for (var xx = 0; xx < w; xx++) {
+          var x0 = Math.max(0, xx - r), x1 = Math.min(w - 1, xx + r);
+          var sum = integ[(y1 + 1) * (w + 1) + (x1 + 1)] - integ[y0 * (w + 1) + (x1 + 1)] - integ[(y1 + 1) * (w + 1) + x0] + integ[y0 * (w + 1) + x0];
+          out[yy * w + xx] = sum / ((y1 - y0 + 1) * (x1 - x0 + 1));
+        }
+      }
+      return out;
+    }
+
+    /** Grayscale + illumination normalization + contrast stretch + unsharp mask => crisp B&W document look. */
+    /** Local paper brightness = blurred local maximum (text strokes are thinner than the window). */
+    function estimatePaperBackground_(g, w, h, radius) {
+      var f = 4;
+      var sw = Math.max(1, Math.ceil(w / f)), sh = Math.max(1, Math.ceil(h / f));
+      var small = new Float32Array(sw * sh);
+      for (var y = 0; y < sh; y++) for (var x = 0; x < sw; x++) {
+        var m = 0;
+        for (var yy = y * f; yy < Math.min(h, y * f + f); yy++) for (var xx = x * f; xx < Math.min(w, x * f + f); xx++) {
+          var v = g[yy * w + xx]; if (v > m) m = v;
+        }
+        small[y * sw + x] = m;
+      }
+      var r = Math.max(2, Math.round(radius / f));
+      var tmp = new Float32Array(sw * sh);
+      for (var y2 = 0; y2 < sh; y2++) for (var x2 = 0; x2 < sw; x2++) {
+        var mx = 0;
+        for (var k = Math.max(0, x2 - r); k <= Math.min(sw - 1, x2 + r); k++) { var v2 = small[y2 * sw + k]; if (v2 > mx) mx = v2; }
+        tmp[y2 * sw + x2] = mx;
+      }
+      var mxd = new Float32Array(sw * sh);
+      for (var y3 = 0; y3 < sh; y3++) for (var x3 = 0; x3 < sw; x3++) {
+        var my = 0;
+        for (var k2 = Math.max(0, y3 - r); k2 <= Math.min(sh - 1, y3 + r); k2++) { var v3 = tmp[k2 * sw + x3]; if (v3 > my) my = v3; }
+        mxd[y3 * sw + x3] = my;
+      }
+      var sm = boxBlur_(mxd, sw, sh, Math.max(1, Math.round(r / 2)));
+      // bilinear upsample
+      var out = new Float32Array(w * h);
+      for (var y4 = 0; y4 < h; y4++) {
+        var fy = Math.min(sh - 1, Math.max(0, (y4 + 0.5) / f - 0.5)), y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), wy = fy - y0;
+        for (var x4 = 0; x4 < w; x4++) {
+          var fx = Math.min(sw - 1, Math.max(0, (x4 + 0.5) / f - 0.5)), x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), wx = fx - x0;
+          var a = sm[y0 * sw + x0] * (1 - wx) + sm[y0 * sw + x1] * wx;
+          var b = sm[y1 * sw + x0] * (1 - wx) + sm[y1 * sw + x1] * wx;
+          out[y4 * w + x4] = a * (1 - wy) + b * wy;
+        }
+      }
+      return out;
+    }
+
+    function enhanceThermal_(canvas) {
+      var w = canvas.width, h = canvas.height;
+      var ctx = canvas.getContext('2d');
+      var imgData = ctx.getImageData(0, 0, w, h);
+      var d = imgData.data;
+      var g = getGray_(canvas);
+      var radius = Math.max(8, Math.round(Math.min(w, h) / 14));
+      var bg = estimatePaperBackground_(g, w, h, radius);
+      var n = w * h;
+      var norm = new Float32Array(n);
+      for (var i = 0; i < n; i++) {
+        var b = bg[i] < 20 ? 20 : bg[i];
+        norm[i] = Math.min(1.6, g[i] / b); // 1.0 = local paper brightness, text < 1
+      }
+      // Contrast stretch between 1st and 92nd percentile
+      var hist = new Uint32Array(256);
+      for (var j = 0; j < n; j++) hist[Math.min(255, Math.round(norm[j] / 1.6 * 255))]++;
+      var lo = 0, hi = 255, acc = 0;
+      for (var k = 0; k < 256; k++) { acc += hist[k]; if (acc >= n * 0.01) { lo = k; break; } }
+      acc = 0;
+      for (var k2 = 0; k2 < 256; k2++) { acc += hist[k2]; if (acc >= n * 0.92) { hi = k2; break; } }
+      var loV = lo / 255 * 1.6, hiV = hi / 255 * 1.6;
+      if (hiV - loV < 0.15) { loV = 0.4; hiV = 1.05; }
+      var st = new Float32Array(n);
+      for (var m = 0; m < n; m++) {
+        var v = (norm[m] - loV) / (hiV - loV);
+        v = v < 0 ? 0 : (v > 1 ? 1 : v);
+        // gentle S-curve: pushes paper to white, ink to dark, keeps faint strokes
+        v = v * v * (3 - 2 * v) * 0.85 + v * 0.15;
+        st[m] = v * 255;
+      }
+      // Mild unsharp mask
+      var blur = boxBlur_(st, w, h, 1);
+      for (var p = 0, q = 0; p < n; p++, q += 4) {
+        var o = st[p] + 0.7 * (st[p] - blur[p]);
+        if (o > 215) o = 255;            // clean white paper
+        else if (o < 70) o = o * 0.6;    // darker ink
+        o = o < 0 ? 0 : (o > 255 ? 255 : o);
+        d[q] = d[q + 1] = d[q + 2] = o;
+        d[q + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
+    function buildScanCanvas(src, enhance, manualCrop, mode) {
+      var sw = src.width, sh = src.height;
+      var rect = { x: 0, y: 0, w: sw, h: sh };
+      var note = '';
+      if (manualCrop) {
+        rect = {
+          x: Math.round(manualCrop.x0 * sw), y: Math.round(manualCrop.y0 * sh),
+          w: Math.max(1, Math.round((manualCrop.x1 - manualCrop.x0) * sw)),
+          h: Math.max(1, Math.round((manualCrop.y1 - manualCrop.y0) * sh))
+        };
+        note = 'manual crop';
+      } else if (enhance) {
+        var b = null;
+        try { b = detectReceiptBounds_(getGray_(src), sw, sh); } catch (e) { b = null; }
+        if (b) { rect = b; note = 'auto-cropped edges'; }
+        else note = 'full photo (edges unclear)';
+      } else {
+        note = 'original';
+      }
+      // Keep output width <= 1800; upscale small crops a little for sharper digits (max 1.6x)
+      var scale = Math.min(1800 / rect.w, 2600 / rect.h);
+      var cropped = rect.w < sw || rect.h < sh;
+      if (!cropped && scale > 1) scale = 1;
+      if (scale > 1.6) scale = 1.6;
+      var ow = Math.max(1, Math.round(rect.w * scale)), oh = Math.max(1, Math.round(rect.h * scale));
+      var out = document.createElement('canvas');
+      out.width = ow; out.height = oh;
+      var octx = out.getContext('2d');
+      octx.fillStyle = '#fff';
+      octx.fillRect(0, 0, ow, oh);
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(src, rect.x, rect.y, rect.w, rect.h, 0, 0, ow, oh);
+      if (enhance) {
+        if (mode === 'psm') {
+          // PSM photo contains a yellow slip: keep color, just boost contrast slightly
+          try {
+            var id = octx.getImageData(0, 0, ow, oh), dd = id.data, c = 1.2, ic = 128 * (1 - c);
+            for (var i = 0; i < dd.length; i += 4) for (var ch = 0; ch < 3; ch++) {
+              var vv = dd[i + ch] * c + ic; dd[i + ch] = vv < 0 ? 0 : (vv > 255 ? 255 : vv);
+            }
+            octx.putImageData(id, 0, 0);
+          } catch (e2) {}
+          note += ' · color (PSM)';
+        } else {
+          enhanceThermal_(out);
+          note += ' · crisp B&W';
+        }
+      }
+      return { canvas: out, note: note };
+    }
+
+    // ---- Manual crop editor ----
+    var cropState = { rect: { x0: 0.05, y0: 0.05, x1: 0.95, y1: 0.95 }, drag: null };
+
+    function openCropEditor() {
+      if (!scanImg.sourceCanvas) { showToast('Take or choose a bill photo first.', 'error'); return; }
+      var ed = document.getElementById('cropEditor');
+      document.getElementById('cropImg').src = scanImg.sourceCanvas.toDataURL('image/jpeg', 0.8);
+      cropState.rect = scanImg.manualCrop ? JSON.parse(JSON.stringify(scanImg.manualCrop)) : { x0: 0.03, y0: 0.03, x1: 0.97, y1: 0.97 };
+      ed.classList.remove('hidden');
+      drawCropRect();
+      ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function drawCropRect() {
+      var r = cropState.rect, el = document.getElementById('cropRect');
+      el.style.left = (r.x0 * 100) + '%';
+      el.style.top = (r.y0 * 100) + '%';
+      el.style.width = ((r.x1 - r.x0) * 100) + '%';
+      el.style.height = ((r.y1 - r.y0) * 100) + '%';
+    }
+
+    function bindCropEditor() {
+      var stage = document.getElementById('cropStage');
+      stage.addEventListener('pointerdown', function(e) {
+        var corner = e.target.getAttribute && e.target.getAttribute('data-corner');
+        var sr = stage.getBoundingClientRect();
+        var px = (e.clientX - sr.left) / sr.width, py = (e.clientY - sr.top) / sr.height;
+        if (!corner) {
+          // start moving whole rect if inside, else move nearest corner
+          var r = cropState.rect;
+          if (px >= r.x0 && px <= r.x1 && py >= r.y0 && py <= r.y1) {
+            cropState.drag = { mode: 'move', sx: px, sy: py, start: JSON.parse(JSON.stringify(r)) };
+          } else {
+            corner = (py < (r.y0 + r.y1) / 2 ? 't' : 'b') + (px < (r.x0 + r.x1) / 2 ? 'l' : 'r');
+          }
+        }
+        if (corner) cropState.drag = { mode: corner };
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      });
+      stage.addEventListener('pointermove', function(e) {
+        if (!cropState.drag) return;
+        var sr = stage.getBoundingClientRect();
+        var px = Math.min(1, Math.max(0, (e.clientX - sr.left) / sr.width));
+        var py = Math.min(1, Math.max(0, (e.clientY - sr.top) / sr.height));
+        var r = cropState.rect, dg = cropState.drag, minSize = 0.08;
+        if (dg.mode === 'move') {
+          var dx = px - dg.sx, dy = py - dg.sy, s = dg.start;
+          var w = s.x1 - s.x0, h = s.y1 - s.y0;
+          r.x0 = Math.min(Math.max(0, s.x0 + dx), 1 - w); r.x1 = r.x0 + w;
+          r.y0 = Math.min(Math.max(0, s.y0 + dy), 1 - h); r.y1 = r.y0 + h;
+        } else {
+          if (dg.mode.indexOf('l') >= 0) r.x0 = Math.min(px, r.x1 - minSize);
+          if (dg.mode.indexOf('r') >= 0) r.x1 = Math.max(px, r.x0 + minSize);
+          if (dg.mode.indexOf('t') >= 0) r.y0 = Math.min(py, r.y1 - minSize);
+          if (dg.mode.indexOf('b') >= 0) r.y1 = Math.max(py, r.y0 + minSize);
+        }
+        drawCropRect();
+        e.preventDefault();
+      });
+      var end = function() { cropState.drag = null; };
+      stage.addEventListener('pointerup', end);
+      stage.addEventListener('pointercancel', end);
+
+      document.getElementById('btnCrop').addEventListener('click', openCropEditor);
+      document.getElementById('btnCropCancel').addEventListener('click', function() {
+        document.getElementById('cropEditor').classList.add('hidden');
+      });
+      document.getElementById('btnCropApply').addEventListener('click', function() {
+        scanImg.manualCrop = JSON.parse(JSON.stringify(cropState.rect));
+        document.getElementById('cropEditor').classList.add('hidden');
+        processAndScan();
+      });
+      document.getElementById('btnRescan').addEventListener('click', function() {
+        if (!scanImg.sourceCanvas) { showToast('Take or choose a bill photo first.', 'error'); return; }
+        processAndScan();
+      });
+      document.getElementById('btnEnhanceToggle').addEventListener('click', function() {
+        scanImg.enhance = !scanImg.enhance;
+        setEnhanceUi();
+        if (scanImg.sourceCanvas) processAndScan();
+        else showToast(scanImg.enhance ? 'Enhance Thermal Scan is ON for the next photo.' : 'Next photo will be sent as Original.');
+      });
+      setEnhanceUi();
+      var openZoom = function() {
+        var src = document.getElementById('previewImg').src;
+        if (!src) return;
+        document.getElementById('zoomImg').src = src;
+        document.getElementById('zoomOverlay').classList.remove('hidden');
+      };
+      document.getElementById('btnZoom').addEventListener('click', openZoom);
+      document.getElementById('previewImg').addEventListener('click', openZoom);
+      document.getElementById('zoomOverlay').addEventListener('click', function() {
+        document.getElementById('zoomOverlay').classList.add('hidden');
+      });
+    }
+
+    // ---- FORM POPULATION & MANUAL ENTRY ----
+    function openManualEntry() {
+      var today = new Date();
+      var iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      state.manualEntry = true;
+      populateFormFromScan({
+        dateIso: iso,
+        billNo: '',
+        product: 'HSD',
+        quantity: '',
+        rate: '',
+        amount: '',
+        fccId: '',
+        fipNo: '',
+        nozzleNo: '',
+        time: '',
+        vehicleNo: '',
+        atot: '',
+        vtot: '',
+        warnings: []
+      }, { status: 'OK', message: '' });
+      state.manualEntry = true;
+      state.scanned = false;
+      state.ioclVehicleNo = '';
+      updateVehicleMatchBadge();
+      renderRateQtyHints({ product: 'HSD', rate: '', quantity: '' });
+      document.getElementById('techDetails').open = true;
+      document.getElementById('moreDetails').open = true;
+    }
+
+    function populateFormFromScan(parsed, dup) {
+      state.manualEntry = false;
+      state.scanned = true;
+      clearFieldHighlights();
+      document.getElementById('formCard').classList.remove('hidden');
+      document.getElementById('successCard').classList.add('hidden');
+
+      document.getElementById('dateInput').value = parsed.dateIso || '';
+      document.getElementById('billNoInput').value = parsed.billNo || '';
+      document.getElementById('remarksInput').value = '';
+      document.getElementById('receiptNoInput').value = parsed.receiptNo || '';
+      document.getElementById('slipNoInput').value = parsed.slipNo || '';
+      document.getElementById('passNoInput').value = parsed.passNo || '';
+      if (state.mode === 'psm') {
+        document.getElementById('customerInput').value = 'PSM';
+      } else if (!document.getElementById('customerInput').value.trim()) {
+        clearCustomerSelection(true);
+      }
+      setProductSelect_(parsed.product);
+      // Show exactly what OCR read. Never silently fill a default/sheet rate.
+      document.getElementById('qtyInput').value = (parsed.quantity !== '' && parsed.quantity != null) ? parsed.quantity : '';
+      document.getElementById('rateInput').value = (parsed.rate !== '' && parsed.rate != null) ? parsed.rate : '';
+      document.getElementById('vehicleInput').value = parsed.vehicleNo || '';
+      state.ioclVehicleNo = parsed.ioclVehicleNo || (parsed.vehicleCrossCheck && parsed.vehicleCrossCheck.ioclVehicleNo) || '';
+      // Amount: exactly as printed on the bill (never Qty × Rate)
+      document.getElementById('amountInput').value = (parsed.amount !== '' && parsed.amount != null) ? Number(parsed.amount).toFixed(2) : '';
+      updateVehicleMatchBadge();
+      updateAmountHint();
+      if (parsed.vehicleNo && state.mode !== 'psm') renderVehicleChips(document.getElementById('customerInput').value.trim());
+      document.getElementById('fccInput').value = parsed.fccId || '';
+      document.getElementById('fipInput').value = parsed.fipNo || '';
+      document.getElementById('nozzleInput').value = parsed.nozzleNo || '';
+      document.getElementById('timeInput').value = parsed.time || '';
+
+      state.parsedMeta = {
+        atot: parsed.atot || '',
+        vtot: parsed.vtot || '',
+        printedAmount: parsed.amount || ''
+      };
+
+      renderRateQtyHints(parsed);
+
+      // Raw OCR text (collapsed by default)
+      var rawEl = document.getElementById('rawOcrText');
+      rawEl.textContent = state.rawOcrText ? state.rawOcrText : 'No raw OCR text returned for this scan.';
+      document.getElementById('rawOcrDetails').open = false;
+
+      var hintEl = document.getElementById('printedAmountHint');
+      hintEl.textContent = parsed.amount ? '✓ Amount read from bill' : (state.manualEntry ? '' : 'Amount not read — type printed Amount');
+      if (!parsed.amount && !state.manualEntry) hintEl.className = 'field-hint warn'; else hintEl.className = 'field-hint' + (parsed.amount ? ' ok' : '');
+
+      // Show OCR warnings if any
+      var warnEl = document.getElementById('ocrWarnBanner');
+      if (parsed.warnings && parsed.warnings.length) {
+        warnEl.innerHTML = '<div class="banner-title">⚠️ Please double-check:</div>' +
+          parsed.warnings.map(function(w) { return '• ' + escapeHtml(w); }).join('<br>');
+        warnEl.classList.remove('hidden');
+        if (!parsed.fccId || !parsed.fipNo || !parsed.nozzleNo) {
+          document.getElementById('techDetails').open = true;
+      document.getElementById('moreDetails').open = true;
+        }
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      updateTechSummary();
+      applyDuplicateResult(dup || { status: 'OK', message: '' });
+
+      // Smooth scroll to form
+      document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderRateQtyHints(parsed) {
+      var prod = parsed.product || document.getElementById('productInput').value || 'HSD';
+      var sheetRate = state.latestRates && state.latestRates[prod];
+      var rh = document.getElementById('rateHint');
+      var qh = document.getElementById('qtyHint');
+      var rateVal = document.getElementById('rateInput').value;
+      var qtyVal = document.getElementById('qtyInput').value;
+      if (rateVal) {
+        if (parsed.rateSource === 'computed') { rh.className = 'field-hint warn'; rh.textContent = 'Calculated from Amount ÷ Qty — verify'; }
+        else if (state.manualEntry) { rh.className = 'field-hint'; rh.textContent = ''; }
+        else { rh.className = 'field-hint ok'; rh.textContent = '✓ Read from bill'; }
+      } else {
+        rh.className = 'field-hint warn';
+        rh.innerHTML = 'Not read by OCR — type Rate' + (sheetRate ? ' or <button type="button" class="link-btn" data-use-rate="' + Number(sheetRate) + '">use last sheet rate ₹' + Number(sheetRate).toFixed(2) + '</button>' : '');
+      }
+      if (qtyVal) {
+        if (parsed.quantitySource === 'computed') { qh.className = 'field-hint warn'; qh.textContent = 'Calculated from Amount ÷ Rate — verify'; }
+        else if (!state.manualEntry) { qh.className = 'field-hint ok'; qh.textContent = '✓ Read from bill'; }
+        else { qh.className = 'field-hint'; qh.textContent = ''; }
+      } else {
+        qh.className = 'field-hint warn';
+        qh.textContent = state.manualEntry ? '' : 'Not read by OCR — type Qty';
+      }
+    }
+
+    function markFieldEdited(which) {
+      if (which === 'amount') return;
+      var el = document.getElementById(which === 'rate' ? 'rateHint' : 'qtyHint');
+      if (el && document.getElementById(which === 'rate' ? 'rateInput' : 'qtyInput').value) {
+        el.className = 'field-hint';
+        el.textContent = 'Edited manually';
+      }
+    }
+
+    function setSelectValue(id, val) {
+      var sel = document.getElementById(id);
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === val) { sel.selectedIndex = i; return; }
+      }
+      var opt = document.createElement('option');
+      opt.value = val; opt.text = val;
+      sel.add(opt);
+      sel.value = val;
+    }
+
+    function onProductChange() {
+      // Do not auto-fill rate; only refresh the optional "use last sheet rate" suggestion if Rate is blank.
+      if (!document.getElementById('rateInput').value) {
+        renderRateQtyHints({ product: document.getElementById('productInput').value, rateSource: '', quantitySource: '' });
+      }
+      scheduleDupCheck();
+    }
+
+    // Amount is NEVER auto-calculated for scanned bills. For manual entry only, offer a tap-to-fill hint when Amount is empty.
+    function updateAmountHint() {
+      var el = document.getElementById('amountHint');
+      if (!el) return;
+      var amtEl = document.getElementById('amountInput');
+      var q = parseFloat(document.getElementById('qtyInput').value) || 0;
+      var r = parseFloat(document.getElementById('rateInput').value) || 0;
+      el.innerHTML = '';
+      el.className = 'field-hint';
+      if (state.manualEntry && !amtEl.value && q > 0 && r > 0) {
+        var calc = (Math.round(q * r * 100) / 100).toFixed(2);
+        el.innerHTML = '<button type="button" class="link-btn" data-use-amount="' + calc + '">Use Qty × Rate = ₹' + calc + '</button>';
+        return;
+      }
+      if (amtEl.value && q > 0 && r > 0) {
+        var expected = Math.round(q * r * 100) / 100;
+        if (Math.abs(expected - parseFloat(amtEl.value)) > 1.5) {
+          el.className = 'field-hint warn';
+          el.textContent = 'Note: Qty × Rate = ₹' + expected.toFixed(2) + ' (bill Amount kept as entered)';
+        }
+      }
+    }
+
+    function normVeh_(v) {
+      return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function updateVehicleMatchBadge() {
+      var badge = document.getElementById('vehMatchBadge');
+      if (!badge) return;
+      if (state.mode !== 'psm') { badge.className = 'veh-badge hidden'; return; }
+      var iocl = normVeh_(state.ioclVehicleNo);
+      var list = document.getElementById('vehicleInput').value.split(/[,;\/]+/).map(normVeh_).filter(Boolean);
+      if (!iocl && !list.length) { badge.className = 'veh-badge hidden'; return; }
+      if (!iocl) {
+        badge.className = 'veh-badge info';
+        badge.textContent = 'IOCL bill vehicle not read — PSM slip vehicle(s): ' + (list.join(', ') || '—');
+        return;
+      }
+      if (!list.length) {
+        badge.className = 'veh-badge warn';
+        badge.textContent = '⚠ IOCL bill vehicle ' + iocl + ' — enter the vehicle no(s) from the yellow PSM slip';
+        return;
+      }
+      if (list.indexOf(iocl) >= 0) {
+        badge.className = 'veh-badge ok';
+        badge.textContent = '✓ IOCL bill vehicle ' + iocl + ' matches PSM slip';
+      } else {
+        badge.className = 'veh-badge warn';
+        badge.textContent = '⚠ IOCL bill vehicle ' + iocl + ' not found in PSM slip vehicles — please verify';
+      }
+    }
+
+    function updateTechSummary() {
+      var fcc = document.getElementById('fccInput').value.trim();
+      var fip = document.getElementById('fipInput').value.trim();
+      var noz = document.getElementById('nozzleInput').value.trim();
+      var bno = document.getElementById('billNoInput').value.trim().toUpperCase();
+      var prod = document.getElementById('productInput').value;
+      document.getElementById('techSummaryText').textContent =
+        (fcc ? 'FCC ' + fcc : 'FCC ?') + ' · FIP ' + (fip || '?') + ' · Noz ' + (noz || '?');
+      var fipNorm = fip.replace(/^0+(?=\d)/, '');
+      var nozNorm = noz.replace(/^0+(?=\d)/, '');
+      var mShort = bno.match(/^\d+([A-Z].*)$/);
+      var shortB = mShort ? mShort[1] : bno;
+      var hintEl = document.getElementById('shortBillHint');
+      if (hintEl) hintEl.textContent = (mShort && shortB !== bno) ? ('Shown on bill as: ' + shortB) : '';
+      var key = (fcc && fipNorm && nozNorm && shortB && prod) ? [fcc, fipNorm, nozNorm, shortB, prod].join('|') : 'Incomplete';
+      document.getElementById('scanKeyDisplay').textContent = 'ScanKey: ' + key;
+    }
+
+    // ---- CUSTOMER & VEHICLE PICKERS ----
+    // Uses event delegation + data-idx (no inline onclick with quoted names), so taps work on
+    // Android Chrome & iOS Safari even for names containing spaces, quotes or &.
+    function customerNameAt_(idx) {
+      var c = state.customers[idx];
+      return c ? c.name : '';
+    }
+
+    function renderTopCustomerChips() {
+      renderCustomerPicker();
+    }
+
+    function renderCustomerPicker() {
+      var box = document.getElementById('topCustomerChips');
+      var topIdx = [];
+      for (var i = 0; i < state.customers.length && topIdx.length < 8; i++) topIdx.push(i);
+      box.innerHTML = topIdx.length ? topIdx.map(function(i) {
+        return '<button type="button" class="chip" data-idx="' + i + '">' + escapeHtml(state.customers[i].name) + '</button>';
+      }).join('') : '<span style="font-size:12px;color:var(--muted);">No customers loaded yet — type the customer name below.</span>';
+
+      var sel = document.getElementById('customerSelect');
+      var cur = document.getElementById('customerInput').value.trim();
+      sel.innerHTML = '<option value="">— Tap to select customer —</option>' + state.customers.map(function(c, i) {
+        return '<option value="' + i + '">' + escapeHtml(c.name) + (c.count > 0 ? ' (' + c.count + ')' : '') + '</option>';
+      }).join('') + '<option value="__new__">➕ Other / new customer (type below)</option>';
+      syncCustomerSelect(cur);
+      state.customerFilterActive = false;
+      renderCustomerList();
+      updateSelectedCustomerPill();
+      highlightSelectedCustomerChip();
+    }
+
+    function syncCustomerSelect(name) {
+      var sel = document.getElementById('customerSelect');
+      var idx = -1;
+      for (var i = 0; i < state.customers.length; i++) {
+        if (state.customers[i].name.toLowerCase() === String(name || '').toLowerCase()) { idx = i; break; }
+      }
+      sel.value = idx >= 0 ? String(idx) : '';
+    }
+
+    function renderCustomerList() {
+      var dd = document.getElementById('customerDropdown');
+      var q = state.customerFilterActive ? document.getElementById('customerInput').value.trim().toLowerCase() : '';
+      var cur = document.getElementById('customerInput').value.trim().toLowerCase();
+      var rows = [];
+      for (var i = 0; i < state.customers.length; i++) {
+        var c = state.customers[i];
+        if (!q || c.name.toLowerCase().indexOf(q) >= 0) rows.push(i);
+      }
+      if (!state.customers.length) {
+        dd.innerHTML = '<div class="dropdown-item" style="color:var(--muted);">Customer list not loaded — the typed name will be saved.</div>';
+        return;
+      }
+      var html = rows.slice(0, 60).map(function(i) {
+        var c = state.customers[i];
+        var badge = c.count > 0 ? (c.count + ' bills') : 'Transports list';
+        var selCls = c.name.toLowerCase() === cur ? ' selected' : '';
+        return '<div class="dropdown-item' + selCls + '" data-idx="' + i + '" role="button">' +
+          '<span>' + escapeHtml(c.name) + '</span>' +
+          '<span class="dropdown-badge">' + badge + '</span></div>';
+      }).join('');
+      if (!rows.length) {
+        html = '<div class="dropdown-item" style="color:var(--muted);">No existing match — "' + escapeHtml(document.getElementById('customerInput').value.trim()) + '" will be saved as new customer</div>';
+      } else if (q && document.getElementById('customerInput').value.trim() && !rows.some(function(i) { return state.customers[i].name.toLowerCase() === q; })) {
+        html += '<div class="dropdown-item" data-use-typed="1" role="button"><span>➕ Use "' + escapeHtml(document.getElementById('customerInput').value.trim()) + '" as new customer</span></div>';
+      }
+      dd.innerHTML = html;
+    }
+
+    function bindCustomerPicker() {
+      var chips = document.getElementById('topCustomerChips');
+      var list = document.getElementById('customerDropdown');
+      var sel = document.getElementById('customerSelect');
+      var inp = document.getElementById('customerInput');
+
+      chips.addEventListener('click', function(e) {
+        var b = e.target.closest ? e.target.closest('.chip') : null;
+        if (!b || !chips.contains(b)) return;
+        selectCustomer(customerNameAt_(parseInt(b.getAttribute('data-idx'), 10)));
+      });
+      list.addEventListener('click', function(e) {
+        var it = e.target.closest ? e.target.closest('.dropdown-item') : null;
+        if (!it || !list.contains(it)) return;
+        if (it.getAttribute('data-use-typed')) {
+          selectCustomer(inp.value.trim());
+          return;
+        }
+        var idx = it.getAttribute('data-idx');
+        if (idx === null) return;
+        selectCustomer(customerNameAt_(parseInt(idx, 10)));
+      });
+      sel.addEventListener('change', function() {
+        if (sel.value === '') return;
+        if (sel.value === '__new__') {
+          list.classList.remove('hidden');
+          inp.focus();
+          state.customerFilterActive = false;
+          renderCustomerList();
+          return;
+        }
+        selectCustomer(customerNameAt_(parseInt(sel.value, 10)));
+      });
+      inp.addEventListener('input', function() {
+        state.customerFilterActive = true;
+        list.classList.remove('hidden');
+        renderCustomerList();
+        syncCustomerSelect(inp.value.trim());
+        highlightSelectedCustomerChip();
+        updateSelectedCustomerPill();
+        renderVehicleChips(inp.value.trim());
+        inp.classList.remove('field-invalid');
+      });
+      inp.addEventListener('focus', function() {
+        state.customerFilterActive = false;
+        list.classList.remove('hidden');
+        renderCustomerList();
+      });
+      inp.addEventListener('change', function() {
+        var v = inp.value.trim();
+        if (!v) return;
+        // snap to exact known customer (case-insensitive) so vehicles load
+        for (var i = 0; i < state.customers.length; i++) {
+          if (state.customers[i].name.toLowerCase() === v.toLowerCase()) { selectCustomer(state.customers[i].name); return; }
+        }
+        selectCustomer(v);
+      });
+
+      document.getElementById('vehicleInput').addEventListener('input', updateVehicleMatchBadge);
+      document.getElementById('amountHint').addEventListener('click', function(e) {
+        var b = e.target.closest ? e.target.closest('[data-use-amount]') : null;
+        if (!b) return;
+        document.getElementById('amountInput').value = b.getAttribute('data-use-amount');
+        updateAmountHint();
+      });
+      document.getElementById('vehicleChips').addEventListener('click', function(e) {
+        var b = e.target.closest ? e.target.closest('.chip') : null;
+        if (!b) return;
+        selectVehicle(b.getAttribute('data-veh') || b.textContent.trim());
+      });
+      document.getElementById('rateHint').addEventListener('click', function(e) {
+        var b = e.target.closest ? e.target.closest('[data-use-rate]') : null;
+        if (!b) return;
+        document.getElementById('rateInput').value = b.getAttribute('data-use-rate');
+        document.getElementById('rateInput').classList.remove('field-invalid');
+        var rh = document.getElementById('rateHint');
+        rh.className = 'field-hint';
+        rh.textContent = 'Last sheet rate used — verify with bill';
+        updateAmountHint();
+      });
+    }
+
+    function bindFieldClearHighlights() {
+      var ids = ['customerSelect', 'dateInput', 'billNoInput', 'qtyInput', 'rateInput', 'amountInput', 'receiptNoInput', 'slipNoInput', 'passNoInput'];
+      ids.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        ['input', 'change'].forEach(function(ev) {
+          el.addEventListener(ev, function() { el.classList.remove('field-invalid'); });
+        });
+      });
+    }
+
+    function selectCustomer(name) {
+      if (!name) return;
+      document.getElementById('customerDropdown').classList.add('hidden');
+      var inp = document.getElementById('customerInput');
+      inp.value = name;
+      inp.classList.remove('field-invalid');
+      document.getElementById('customerSelect').classList.remove('field-invalid');
+      state.customerFilterActive = false;
+      syncCustomerSelect(name);
+      renderCustomerList();
+      highlightSelectedCustomerChip();
+      updateSelectedCustomerPill();
+      renderVehicleChips(name);
+      try { inp.blur(); } catch (e) {}
+    }
+
+    function clearCustomerSelection(keepVehicle) {
+      document.getElementById('customerDropdown').classList.add('hidden');
+      document.getElementById('customerInput').value = '';
+      state.customerFilterActive = false;
+      if (document.getElementById('customerSelect').options.length) document.getElementById('customerSelect').value = '';
+      renderCustomerList();
+      highlightSelectedCustomerChip();
+      updateSelectedCustomerPill();
+      if (!keepVehicle) document.getElementById('vehicleChips').innerHTML = '';
+    }
+
+    function updateSelectedCustomerPill() {
+      var pill = document.getElementById('selectedCustomerPill');
+      var v = document.getElementById('customerInput').value.trim();
+      if (!v) {
+        pill.className = 'selected-customer none';
+        pill.textContent = 'No customer selected yet';
+        return;
+      }
+      var known = state.customers.some(function(c) { return c.name.toLowerCase() === v.toLowerCase(); });
+      pill.className = 'selected-customer';
+      pill.textContent = '✓ Selected: ' + v + (known ? '' : ' (new customer)');
+    }
+
+    function highlightSelectedCustomerChip() {
+      var cur = document.getElementById('customerInput').value.trim().toLowerCase();
+      var chips = document.querySelectorAll('#topCustomerChips .chip');
+      for (var i = 0; i < chips.length; i++) {
+        var ch = chips[i];
+        if (ch.textContent.trim().toLowerCase() === cur) ch.classList.add('selected');
+        else ch.classList.remove('selected');
+      }
+    }
+
+    function renderVehicleChips(customerName) {
+      var box = document.getElementById('vehicleChips');
+      var name = String(customerName || '').toLowerCase();
+      var c = null;
+      for (var i = 0; i < state.customers.length; i++) {
+        if (state.customers[i].name.toLowerCase() === name) { c = state.customers[i]; break; }
+      }
+      if (!c || !c.vehicles || !c.vehicles.length) {
+        box.innerHTML = '';
+        return;
+      }
+      var vehInp = document.getElementById('vehicleInput');
+      // Auto-fill if customer has only 1 known vehicle and field is currently blank
+      if (!vehInp.value.trim() && c.vehicles.length === 1) {
+        vehInp.value = c.vehicles[0];
+      }
+      box.innerHTML = c.vehicles.slice(0, 10).map(function(v) {
+        var sel = vehInp.value.trim().toUpperCase() === v ? ' selected' : '';
+        return '<button type="button" class="chip' + sel + '" data-veh="' + escapeHtml(v) + '">' + escapeHtml(v) + '</button>';
+      }).join('');
+    }
+
+    function selectVehicle(v) {
+      document.getElementById('vehicleInput').value = v;
+      var chips = document.querySelectorAll('#vehicleChips .chip');
+      for (var i = 0; i < chips.length; i++) {
+        if (chips[i].textContent.trim().toUpperCase() === v.toUpperCase()) chips[i].classList.add('selected');
+        else chips[i].classList.remove('selected');
+      }
+    }
+
+    // ---- LIVE DUPLICATE CHECK ----
+    function scheduleDupCheck() {
+      updateTechSummary();
+      clearTimeout(state.dupTimer);
+      state.dupTimer = setTimeout(runLiveDupCheck, 350);
+    }
+
+    function runLiveDupCheck() {
+      var payload = collectFormPayload();
+      if (!payload.billNo) return;
+      document.getElementById('dupBadge').textContent = 'Checking...';
+      document.getElementById('dupBadge').className = 'status-dot';
+      serverRun_()
+        .withSuccessHandler(function(res) {
+          applyDuplicateResult(res || { status: 'OK', message: '' });
+        })
+        .withFailureHandler(function() {
+          document.getElementById('dupBadge').textContent = 'Check skipped';
+        })
+        .checkDuplicate(payload, state.mode, state.pin);
+    }
+
+    function applyDuplicateResult(dup) {
+      state.duplicate = dup || { status: 'OK', message: '' };
+      var banner = document.getElementById('dupBanner');
+      var title = document.getElementById('dupBannerTitle');
+      var msg = document.getElementById('dupBannerMsg');
+      var overrideWrap = document.getElementById('warnOverrideWrap');
+      var overrideChk = document.getElementById('warnOverrideChk');
+      var badge = document.getElementById('dupBadge');
+
+      overrideChk.checked = false;
+
+      if (dup.status === 'BLOCK') {
+        banner.className = 'banner banner-red';
+        title.textContent = '🚫 Duplicate Bill Blocked';
+        msg.textContent = dup.message;
+        overrideWrap.classList.add('hidden');
+        badge.textContent = 'Duplicate!';
+        badge.className = 'status-dot';
+        badge.style.background = '#fee2e2';
+        badge.style.color = '#b91c1c';
+      } else if (dup.status === 'WARN') {
+        banner.className = 'banner banner-amber';
+        title.textContent = '⚠️ Possible Duplicate Bill No.';
+        msg.textContent = dup.message;
+        overrideWrap.classList.remove('hidden');
+        badge.textContent = 'Verify Bill';
+        badge.className = 'status-dot';
+        badge.style.background = '#fef3c7';
+        badge.style.color = '#92400e';
+      } else {
+        banner.className = 'banner hidden';
+        overrideWrap.classList.add('hidden');
+        badge.textContent = 'Unique Bill ✓';
+        badge.className = 'status-dot ok';
+        badge.style.background = '';
+        badge.style.color = '';
+      }
+      updateSubmitState();
+    }
+
+    function updateSubmitState() {
+      var btn = document.getElementById('btnSubmit');
+      if (state.submitting) { btn.disabled = true; return; }
+      if (state.duplicate.status === 'BLOCK') {
+        btn.disabled = true;
+        btn.textContent = '🚫 Duplicate Blocked';
+        return;
+      }
+      if (state.duplicate.status === 'WARN' && !document.getElementById('warnOverrideChk').checked) {
+        btn.disabled = true;
+        btn.textContent = 'Tick checkbox above to confirm';
+        return;
+      }
+      btn.disabled = false;
+      btn.textContent = '✅ Confirm & Submit Entry';
+    }
+
+    // ---- SUBMIT ----
+    function collectFormPayload() {
+      return {
+        mode: state.mode,
+        pin: state.pin,
+        operatorName: state.operatorName,
+        dateIso: document.getElementById('dateInput').value,
+        customer: state.mode === 'psm' ? 'PSM' : document.getElementById('customerInput').value.trim(),
+        billNo: document.getElementById('billNoInput').value.trim().toUpperCase(),
+        vehicleNo: document.getElementById('vehicleInput').value.trim().toUpperCase(),
+        product: document.getElementById('productInput').value,
+        quantity: document.getElementById('qtyInput').value,
+        rate: document.getElementById('rateInput').value,
+        amount: document.getElementById('amountInput').value,
+        isScanned: state.scanned,
+        fccId: document.getElementById('fccInput').value.trim(),
+        fipNo: document.getElementById('fipInput').value.trim(),
+        nozzleNo: document.getElementById('nozzleInput').value.trim(),
+        time: document.getElementById('timeInput').value.trim(),
+        remarks: document.getElementById('remarksInput').value.trim(),
+        receiptNo: document.getElementById('receiptNoInput').value.trim(),
+        slipNo: document.getElementById('slipNoInput').value.trim().toUpperCase(),
+        passNo: document.getElementById('passNoInput').value.trim(),
+        atot: state.parsedMeta.atot,
+        vtot: state.parsedMeta.vtot,
+        allowWarnOverride: document.getElementById('warnOverrideChk').checked
+      };
+    }
+
+    function submitForm() {
+      var payload = collectFormPayload();
+      clearFieldHighlights();
+      if (state.mode !== 'psm' && !payload.customer) { showFieldError('customerSelect', 'Please select a Customer Name (tap a chip, choose from the list, or type it).'); return; }
+      if (state.mode === 'psm') {
+        if (!payload.receiptNo) { showFieldError('receiptNoInput', 'Please enter the PSM Receipt No. (printed No. on yellow slip).'); return; }
+        if (!payload.slipNo) { showFieldError('slipNoInput', 'Please enter the PSM Slip No. (e.g. 09T000873).'); return; }
+        if (!payload.passNo) { showFieldError('passNoInput', 'Please enter the PSM Pass No. (e.g. 1165).'); return; }
+      }
+      if (!payload.dateIso) { showFieldError('dateInput', 'Please enter the Bill Date.'); return; }
+      if (!payload.billNo) { showFieldError('billNoInput', 'Please enter the Bill No.'); return; }
+      if (payload.product !== 'HSD' && payload.product !== 'MS' && payload.product !== 'XP95' && payload.product !== 'XtraGreen') { showFieldError('productInput', 'Please choose the Product (Diesel or Petrol).'); return; }
+      if (!(parseFloat(payload.quantity) > 0)) { showFieldError('qtyInput', 'Please enter a valid Quantity.'); return; }
+      if (!(parseFloat(payload.rate) > 0)) { showFieldError('rateInput', 'Please enter a valid Rate.'); return; }
+      if (!(parseFloat(payload.amount) > 0)) { showFieldError('amountInput', 'Please enter the Amount printed on the bill.'); return; }
+
+      state.submitting = true;
+      var btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="border-top-color:#fff;border-color:rgba(255,255,255,0.3);"></span> Saving to Sheet...';
+      showGlobalError('');
+
+      serverRun_()
+        .withSuccessHandler(function(res) {
+          state.submitting = false;
+          if (!res || !res.ok) {
+            if (res && res.duplicate) applyDuplicateResult(res.duplicate);
+            showGlobalError((res && res.error) || 'Failed to save entry.');
+            updateSubmitState();
+            return;
+          }
+          state.recentScans = res.recentScans || state.recentScans;
+          renderRecentScans();
+          document.getElementById('formCard').classList.add('hidden');
+          document.getElementById('previewBox').classList.add('hidden');
+          document.getElementById('successDetails').innerHTML =
+            '<strong>' + escapeHtml(payload.customer) + '</strong>' +
+            (payload.vehicleNo ? ' · ' + escapeHtml(payload.vehicleNo) : '') + '<br>' +
+            'Bill <strong>' + escapeHtml(payload.billNo) + '</strong> · ' + escapeHtml(payload.product) + ' · ' +
+            payload.quantity + ' L · <strong>₹' + Number(res.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 }) + '</strong><br>' +
+            'Saved to <strong>' + escapeHtml(res.tabName) + ' Row ' + res.rowNumber + '</strong> (ready for Credit Sync).';
+          document.getElementById('successCard').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .withFailureHandler(function(err) {
+          state.submitting = false;
+          showGlobalError('Save error: ' + (err && err.message ? err.message : err));
+          updateSubmitState();
+        })
+        .submitCreditEntry(payload);
+    }
+
+    function resetForNextScan() {
+      showGlobalError('');
+      document.getElementById('formCard').classList.add('hidden');
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('previewBox').classList.add('hidden');
+      clearCustomerSelection(false);
+      clearFieldHighlights();
+      document.getElementById('vehicleInput').value = '';
+      document.getElementById('amountInput').value = '';
+      state.ioclVehicleNo = '';
+      updateVehicleMatchBadge();
+      document.getElementById('vehicleChips').innerHTML = '';
+      document.getElementById('cropEditor').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- RECENT SCANS ----
+    function renderRecentScans() {
+      var list = document.getElementById('recentList');
+      var badge = document.getElementById('recentCountBadge');
+      badge.textContent = state.recentScans.length;
+      if (!state.recentScans.length) {
+        list.textContent = 'No scanned bills yet in ScanLog.';
+        return;
+      }
+      list.innerHTML = state.recentScans.map(function(s) {
+        return '<div class="recent-item">' +
+          '<div class="recent-top">' +
+            '<span>' + escapeHtml(s.customer) + ' (' + escapeHtml(s.billNo) + ')</span>' +
+            '<span>₹' + escapeHtml(s.amount) + '</span>' +
+          '</div>' +
+          '<div class="recent-sub">' +
+            escapeHtml(s.billDate) + ' · ' + escapeHtml(s.product) + ' · ' + escapeHtml(s.quantity) + ' L' +
+            (s.vehicleNo ? ' · ' + escapeHtml(s.vehicleNo) : '') +
+            ' · Row ' + escapeHtml(s.entryRow) +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ---- PRODUCT SELECT: only valid options (never raw OCR text like 'UCT') ----
+    function normalizeProductClient_(p) {
+      var t = String(p || '').trim().toUpperCase();
+      if (!t) return '';
+      if (/XP\s*\.?\s*95|XTRA\s*PREM|PETR|\bMS\b|MOTOR\s*SPIRIT|UNLEADED|\bPOWER\b/.test(t)) return 'MS';
+      if (/XTRA\s*GR|DIES|\bHSD\b|\bDSL\b|HIGH\s*SPEED/.test(t)) return 'HSD';
+      if (t === 'XP95') return 'MS';
+      if (t === 'XTRAGREEN') return 'HSD';
+      return '';
+    }
+    function setProductSelect_(p) {
+      var sel = document.getElementById('productInput');
+      var v = normalizeProductClient_(p);
+      // drop any stray option previously added
+      for (var i = sel.options.length - 1; i >= 0; i--) {
+        var ov = sel.options[i].value;
+        if (ov !== '' && ov !== 'HSD' && ov !== 'MS' && ov !== 'XP95' && ov !== 'XtraGreen') sel.remove(i);
+      }
+      sel.value = v;
+      if (!v) {
+        sel.classList.add('field-invalid');
+        showToast('Product not read from the bill — please choose Diesel or Petrol.', 'warn');
+      }
+    }
+
+    // ---- OCR ENGINE BADGE ----
+    function renderOcrEngineBadge_(res) {
+      var eng = (res && res.ocrEngine) || (/gemini/i.test((res && res.ocrEngineConfigured) || '') ? 'gemini' : 'drive');
+      state.ocrEngine = eng;
+      var b = document.getElementById('ocrEngineBadge');
+      b.innerHTML = eng === 'gemini' ? '<span class="ocr-pill gemini">OCR: Gemini AI</span>' : '<span class="ocr-pill drive">OCR: Drive OCR</span>';
+      updateOcrHint_();
+    }
+    function updateOcrHint_() {
+      var h = document.getElementById('ocrEngineHint');
+      if (!h) return;
+      var show = state.mode === 'psm' && state.ocrEngine === 'drive';
+      h.classList.toggle('hidden', !show);
+      h.textContent = show ? 'Tip: Gemini AI reading is not enabled yet — check handwritten PSM vehicles carefully' : '';
+    }
+
+    // ---- PSM split halves for Drive OCR ----
+    function cropHalf_(src, x0f, x1f) {
+      var x = Math.round(src.width * x0f), w = Math.max(1, Math.round(src.width * (x1f - x0f)));
+      var c = document.createElement('canvas');
+      var scale = Math.min(1, 1400 / w);
+      c.width = Math.round(w * scale); c.height = Math.round(src.height * scale);
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(src, x, 0, w, src.height, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.88);
+    }
+
+    // ---- LIVE EDGE-LOCK SCANNER ----
+    var live = { stream: null, timer: null, autoLock: true, history: [], stable: 0, captured: false, work: null };
+
+    function systemCameraFallback_() {
+      closeLiveScanner();
+      document.getElementById('cameraInput').click();
+    }
+    function useSystemCamera() { systemCameraFallback_(); }
+
+    function openLiveScanner() {
+      var md = navigator.mediaDevices;
+      if (!md || typeof md.getUserMedia !== 'function') { systemCameraFallback_(); return; }
+      var modal = document.getElementById('liveScanner');
+      md.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+        .then(function(stream) {
+          live.stream = stream;
+          var v = document.getElementById('liveVideo');
+          v.srcObject = stream;
+          modal.classList.remove('hidden');
+          live.captured = false; live.history = []; live.stable = 0;
+          var pr = v.play && v.play();
+          if (pr && pr.catch) pr.catch(function() {});
+          startLiveLoop_();
+        })
+        .catch(function() { systemCameraFallback_(); });
+    }
+
+    function closeLiveScanner() {
+      if (live.timer) { clearInterval(live.timer); live.timer = null; }
+      if (live.stream) { live.stream.getTracks().forEach(function(t) { t.stop(); }); live.stream = null; }
+      var modal = document.getElementById('liveScanner');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleAutoLock() {
+      live.autoLock = !live.autoLock;
+      live.stable = 0; live.history = [];
+      document.getElementById('btnAutoLock').textContent = live.autoLock ? 'Auto-Lock ON' : 'Auto-Lock OFF';
+    }
+
+    /** Pure helper: is the newest box stable vs previous boxes? boxes are {x,y,w,h} in 0..1 or null. */
+    function isEdgeBoxStable_(boxes, tol) {
+      tol = tol || 0.025;
+      if (!boxes || boxes.length < 5) return false;
+      var last = boxes.slice(-5);
+      for (var i = 0; i < last.length; i++) if (!last[i]) return false;
+      var ref = last[0];
+      for (var j = 1; j < last.length; j++) {
+        var b = last[j];
+        if (Math.abs(b.x - ref.x) > tol || Math.abs(b.y - ref.y) > tol || Math.abs(b.w - ref.w) > tol || Math.abs(b.h - ref.h) > tol) return false;
+      }
+      return true;
+    }
+
+    function startLiveLoop_() {
+      if (live.timer) clearInterval(live.timer);
+      live.timer = setInterval(liveTick_, 140); // ~7 fps
+    }
+
+    function liveTick_() {
+      if (live.captured) return;
+      var v = document.getElementById('liveVideo');
+      var vw = v.videoWidth, vh = v.videoHeight;
+      if (!vw || !vh) return;
+      var sw = 240, sh = Math.max(1, Math.round(vh * sw / vw));
+      if (!live.work) live.work = document.createElement('canvas');
+      live.work.width = sw; live.work.height = sh;
+      var wctx = live.work.getContext('2d');
+      wctx.drawImage(v, 0, 0, sw, sh);
+      var box = null;
+      try {
+        var b = detectReceiptBounds_(getGray_(live.work), sw, sh);
+        if (b) box = { x: b.x / sw, y: b.y / sh, w: b.w / sw, h: b.h / sh };
+      } catch (e) { box = null; }
+      live.history.push(box);
+      if (live.history.length > 6) live.history.shift();
+      var stable = !!box && isEdgeBoxStable_(live.history);
+      if (stable) live.stable++; else live.stable = 0;
+      drawLiveOverlay_(box, stable);
+      if (stable && live.autoLock && live.stable >= 1) captureLiveFrame();
+    }
+
+    function drawLiveOverlay_(box, stable) {
+      var cv = document.getElementById('liveOverlay');
+      var stage = cv.parentNode;
+      var W = stage.clientWidth, H = stage.clientHeight;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      var ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+      var v = document.getElementById('liveVideo');
+      // video is object-fit: contain -> compute displayed rect
+      var vw = v.videoWidth || 1, vh = v.videoHeight || 1;
+      var sc = Math.min(W / vw, H / vh), dw = vw * sc, dh = vh * sc, ox = (W - dw) / 2, oy = (H - dh) / 2;
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      if (!box) {
+        var gx = ox + dw * 0.1, gy = oy + dh * 0.08, gw = dw * 0.8, gh = dh * 0.84;
+        ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(gx, gy, gw, gh);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fff';
+        var ty = Math.min(H - 30, gy + gh + 24);
+        if (state.mode === 'psm') {
+          ctx.fillText('Align IOCL bill (left) + yellow PSM slip (right)', W / 2, ty);
+          ctx.fillText('detecting edges…', W / 2, ty + 20);
+        } else {
+          ctx.fillText('Align bill inside frame — detecting edges…', W / 2, ty);
+        }
+        return;
+      }
+      var x = ox + box.x * dw, y = oy + box.y * dh, w = box.w * dw, h = box.h * dh;
+      ctx.strokeStyle = stable ? '#22c55e' : '#facc15';
+      ctx.lineWidth = stable ? 4 : 3;
+      ctx.strokeRect(x, y, w, h);
+      var L = Math.min(28, w / 4, h / 4);
+      ctx.lineWidth = 6;
+      [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(function(c) {
+        ctx.beginPath(); ctx.moveTo(c[0] + c[2] * L, c[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(c[0], c[1] + c[3] * L); ctx.stroke();
+      });
+      ctx.fillStyle = stable ? '#22c55e' : '#facc15';
+      ctx.fillText(stable ? 'Edges locked — hold steady…' : 'Edges found — hold steady…', W / 2, Math.max(20, y - 10));
+      if (stable && live.autoLock) {
+        var prog = Math.min(1, live.history.filter(Boolean).length / 5);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(W / 2 - 80, y + h + 12, 160, 6);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(W / 2 - 80, y + h + 12, 160 * prog, 6);
+      }
+    }
+
+    function captureLiveFrame() {
+      if (live.captured) return;
+      var v = document.getElementById('liveVideo');
+      if (!v.videoWidth) return;
+      live.captured = true;
+      var c = document.createElement('canvas');
+      var ratio = Math.min(1, 1800 / v.videoWidth, 2600 / v.videoHeight);
+      c.width = Math.round(v.videoWidth * ratio); c.height = Math.round(v.videoHeight * ratio);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      var flash = document.getElementById('liveFlash');
+      flash.classList.add('on');
+      setTimeout(function() {
+        flash.classList.remove('on');
+        closeLiveScanner();
+        showGlobalError('');
+        clearFieldHighlights();
+        document.getElementById('successCard').classList.add('hidden');
+        document.getElementById('cropEditor').classList.add('hidden');
+        document.getElementById('previewBox').classList.remove('hidden');
+        scanImg.manualCrop = null;
+        scanImg.sourceCanvas = c;
+        processAndScan();
+      }, 160);
+    }
+    function buildScanPayload_(dataUrl) {
+      var payload = { imageBase64: dataUrl, mimeType: 'image/jpeg', mode: state.mode, pin: state.pin };
+      // PSM + Drive OCR: also send left (IOCL) and right (yellow slip) halves so Drive OCR reads each bill separately.
+      if (state.mode === 'psm' && state.ocrEngine !== 'gemini' && scanImg.sourceCanvas) {
+        try {
+          var src = scanImg.sourceCanvas;
+          if (scanImg.manualCrop) {
+            var mc = scanImg.manualCrop;
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round((mc.x1 - mc.x0) * src.width));
+            c.height = Math.max(1, Math.round((mc.y1 - mc.y0) * src.height));
+            c.getContext('2d').drawImage(src, Math.round(mc.x0 * src.width), Math.round(mc.y0 * src.height), c.width, c.height, 0, 0, c.width, c.height);
+            src = c;
+          }
+          payload.leftImageBase64 = cropHalf_(src, 0, 0.56);
+          payload.rightImageBase64 = cropHalf_(src, 0.44, 1);
+        } catch (e) {}
+      }
+      return payload;
+    }
+  </script>
+    <div id="liveScanner" class="live-scanner hidden">
+      <div class="live-stage">
+        <video id="liveVideo" playsinline muted autoplay></video>
+        <canvas id="liveOverlay"></canvas>
+        <div id="liveFlash" class="live-flash"></div>
+      </div>
+      <div class="live-bar">
+        <button type="button" class="live-sec" onclick="closeLiveScanner()">✕ Close</button>
+        <button type="button" class="live-sec" id="btnAutoLock" onclick="toggleAutoLock()">Auto-Lock ON</button>
+        <button type="button" class="live-shutter" onclick="captureLiveFrame()">📸 Capture Now</button>
+        <button type="button" class="live-sec" onclick="useSystemCamera()">System Camera</button>
+      </div>
+    </div>
+</body>
+</html>
