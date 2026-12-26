@@ -6,13 +6,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="SC Scanner">
-  <meta name="application-name" content="SC Scanner">
+  <meta name="apple-mobile-web-app-title" content="SCA Scanner">
+  <meta name="application-name" content="SCA Scanner">
   <meta name="theme-color" content="#0b3d91">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>Shri Chakra - IOCL Bill Scanner</title>
+  <title>SCA Bill Scanner</title>
   <style>
     :root {
       --navy: #0b3d91;
@@ -601,7 +601,7 @@
   <div class="topbar">
     <div class="topbar-row">
       <div class="brand-wrap">
-        <span class="brand">Shri Chakra Scanner</span>
+        <span class="brand">SCA Bill Scanner</span>
         <span class="subbrand" id="sheetSubtitle">Loading...</span>
       </div>
       <div class="mode-pills">
@@ -612,13 +612,13 @@
   </div>
 
   <div id="appToast" class="toast hidden" role="status" aria-live="polite">
-    <div class="toast-title">Shri Chakra Bill Scanner</div>
+    <div class="toast-title">SCA Bill Scanner</div>
     <div id="appToastMsg"></div>
   </div>
 
   <div id="confirmSheet" class="sheet-backdrop hidden">
     <div class="sheet">
-      <h3>Shri Chakra Bill Scanner</h3>
+      <h3>SCA Bill Scanner</h3>
       <div id="confirmSheetMsg" style="font-size:14px;margin-bottom:14px;"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-outline" id="confirmSheetNo">Cancel</button>
@@ -637,7 +637,7 @@
     <!-- PIN Gate Card (shown only when APP_PIN is set in Script Properties) -->
     <div id="pinCard" class="card hidden">
       <div class="card-title"><span>🔒 Operator Access</span></div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Enter your Shri Chakra scanner PIN (saved on this phone so you only enter it once).</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Enter your SCA Bill Scanner PIN (saved on this phone so you only enter it once).</p>
       <div class="field">
         <label for="operatorNameInput">Your Name (optional, logged in ScanLog)</label>
         <input type="text" id="operatorNameInput" placeholder="e.g. Manager / Operator">
@@ -1169,7 +1169,7 @@
       clearFieldHighlights();
       var el = document.getElementById(inputId);
       var fe = document.getElementById('formError');
-      fe.innerHTML = '<div class="banner-title">Shri Chakra Bill Scanner</div>' + escapeHtml(msg);
+      fe.innerHTML = '<div class="banner-title">SCA Bill Scanner</div>' + escapeHtml(msg);
       fe.classList.remove('hidden');
       if (el) {
         el.classList.add('field-invalid');

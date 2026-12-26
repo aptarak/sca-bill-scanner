@@ -1,6 +1,6 @@
 {
-  "name": "Shri Chakra Bill Scanner",
-  "short_name": "SC Scanner",
+  "name": "SCA Bill Scanner",
+  "short_name": "SCA Scanner",
   "description": "Scan IOCL credit and PSM bills from your phone.",
   "start_url": "./",
   "scope": "./",
