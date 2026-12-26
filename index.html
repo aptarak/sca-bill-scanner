@@ -922,6 +922,7 @@
       manualEntry: false,
       scanned: false,
       ioclVehicleNo: '',
+      psmYellowVehicles: '',
       customerFilterActive: false,
       pendingScanPart: '',
       activeScanPart: '',
@@ -1584,15 +1585,27 @@
 
     function psmVal_(v) { return (v === null || v === undefined) ? '' : String(v); }
 
+    /** Split a comma-separated vehicle string into trimmed, non-empty entries. */
+    function splitVehicleList_(str) {
+      return String(str === null || str === undefined ? '' : str).split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+    }
+
     /**
      * Pure merge: form = current form values, parsed = backend result for this part.
      * Only the scanned part's fields are replaced; the other part's fields are kept.
      * A field the new scan could not read keeps its previous value (never wipes good data with blank).
+     *
+     * Vehicle No. rule (PSM):
+     *  - Yellow slip with 2+ vehicles  -> keep ALL yellow-slip vehicles (comma-separated).
+     *  - Yellow slip with 0 or 1 vehicle -> Vehicle No. = White IOCL bill's printed vehicle
+     *    (if the White bill has been read). If White not read yet, a single yellow vehicle is kept for now.
+     * form.psmYellowVehicles / out.psmYellowVehicles = vehicles actually read from the yellow slip (for the badge).
      */
     function mergePsmPart_(form, parsed, part) {
       var out = {};
       for (var k in form) out[k] = form[k];
       parsed = parsed || {};
+      if (out.psmYellowVehicles === undefined) out.psmYellowVehicles = '';
       if (part === 'white') {
         Object.keys(PSM_WHITE_FIELDS_).forEach(function(id) {
           var v = psmVal_(parsed[PSM_WHITE_FIELDS_[id]]);
@@ -1602,19 +1615,33 @@
         if (parsed.product) out.productInput = parsed.product;
         var iv = parsed.ioclVehicleNo || (parsed.vehicleCrossCheck && parsed.vehicleCrossCheck.ioclVehicleNo) || '';
         if (iv) out.ioclVehicleNo = iv;
+        // 0 or 1 vehicle currently in the field -> use the White bill vehicle; 2+ (yellow/manual) stay unchanged.
+        if (out.ioclVehicleNo && splitVehicleList_(out.vehicleInput).length <= 1) {
+          out.vehicleInput = String(out.ioclVehicleNo).trim();
+        }
       } else if (part === 'yellow') {
         Object.keys(PSM_YELLOW_FIELDS_).forEach(function(id) {
           var v = psmVal_(parsed[PSM_YELLOW_FIELDS_[id]]);
           if (v !== '') out[id] = v;
         });
-        var yv = parsed.psmVehicleNo || parsed.vehicleNo || '';
-        if (yv) out.vehicleInput = yv;
+        var yRaw = psmVal_(parsed.psmVehicleNo) || psmVal_(parsed.vehicleNo) || '';
+        var yellowVehicles = splitVehicleList_(yRaw);
+        if (yellowVehicles.length) out.psmYellowVehicles = yellowVehicles.join(', ');
+        if (yellowVehicles.length >= 2) {
+          out.vehicleInput = yellowVehicles.join(', ');
+        } else if (yellowVehicles.length === 0 && splitVehicleList_(out.vehicleInput).length >= 2) {
+          // blank re-read: never drop 2+ vehicles already in the field
+        } else if (out.ioclVehicleNo) {
+          out.vehicleInput = String(out.ioclVehicleNo).trim();
+        } else if (yellowVehicles.length === 1) {
+          out.vehicleInput = yellowVehicles[0];
+        }
       }
       return out;
     }
 
     function readPsmForm_() {
-      var f = { ioclVehicleNo: state.ioclVehicleNo || '' };
+      var f = { ioclVehicleNo: state.ioclVehicleNo || '', psmYellowVehicles: state.psmYellowVehicles || '' };
       ['dateInput', 'billNoInput', 'qtyInput', 'rateInput', 'amountInput', 'timeInput', 'fccInput', 'fipInput', 'nozzleInput', 'productInput', 'receiptNoInput', 'slipNoInput', 'passNoInput', 'vehicleInput'].forEach(function(id) {
         f[id] = document.getElementById(id).value;
       });
@@ -1630,6 +1657,7 @@
 
     function clearPsmParts_() {
       state.psmParts = { white: false, yellow: false };
+      state.psmYellowVehicles = '';
       state.psmPartWarnings = { white: [], yellow: [] };
       state.psmRawOcr = { white: '', yellow: '' };
       state.pendingScanPart = '';
@@ -1644,6 +1672,7 @@
         // fresh PSM entry
         ['dateInput', 'billNoInput', 'qtyInput', 'rateInput', 'amountInput', 'timeInput', 'fccInput', 'fipInput', 'nozzleInput', 'productInput', 'receiptNoInput', 'slipNoInput', 'passNoInput', 'vehicleInput'].forEach(function(id) { before[id] = ''; });
         before.ioclVehicleNo = '';
+        before.psmYellowVehicles = '';
       }
       var merged = mergePsmPart_(before, parsed, part);
       state.manualEntry = false;
@@ -1659,6 +1688,7 @@
       if (merged.productInput) setProductSelect_(merged.productInput);
       else if (part === 'white' && !document.getElementById('productInput').value) setProductSelect_('');
       state.ioclVehicleNo = merged.ioclVehicleNo || '';
+      state.psmYellowVehicles = merged.psmYellowVehicles || '';
       document.getElementById('remarksInput').value = document.getElementById('remarksInput').value || '';
 
       state.psmParts[part] = true;
@@ -1728,6 +1758,7 @@
       state.manualEntry = true;
       state.scanned = false;
       state.ioclVehicleNo = '';
+      state.psmYellowVehicles = '';
       clearPsmParts_();
       updateVehicleMatchBadge();
       renderRateQtyHints({ product: 'HSD', rate: '', quantity: '' });
@@ -1759,6 +1790,20 @@
       document.getElementById('rateInput').value = (parsed.rate !== '' && parsed.rate != null) ? parsed.rate : '';
       document.getElementById('vehicleInput').value = parsed.vehicleNo || '';
       state.ioclVehicleNo = parsed.ioclVehicleNo || (parsed.vehicleCrossCheck && parsed.vehicleCrossCheck.ioclVehicleNo) || '';
+      state.psmYellowVehicles = '';
+      if (state.mode === 'psm') {
+        // Side-by-side / combined PSM read: same Vehicle No. rule as one-by-one scanning.
+        var sideYellow = splitVehicleList_(parsed.psmVehicleNo || '');
+        if (!sideYellow.length && !state.ioclVehicleNo) sideYellow = splitVehicleList_(parsed.vehicleNo || '');
+        state.psmYellowVehicles = sideYellow.join(', ');
+        if (sideYellow.length >= 2) {
+          document.getElementById('vehicleInput').value = sideYellow.join(', ');
+        } else if (state.ioclVehicleNo) {
+          document.getElementById('vehicleInput').value = String(state.ioclVehicleNo).trim();
+        } else if (sideYellow.length === 1) {
+          document.getElementById('vehicleInput').value = sideYellow[0];
+        }
+      }
       // Amount: exactly as printed on the bill (never Qty × Rate)
       document.getElementById('amountInput').value = (parsed.amount !== '' && parsed.amount != null) ? Number(parsed.amount).toFixed(2) : '';
       updateVehicleMatchBadge();
@@ -1891,9 +1936,46 @@
       var badge = document.getElementById('vehMatchBadge');
       if (!badge) return;
       if (state.mode !== 'psm') { badge.className = 'veh-badge hidden'; return; }
-      var iocl = normVeh_(state.ioclVehicleNo);
+      var ioclRaw = String(state.ioclVehicleNo || '').trim();
+      var iocl = normVeh_(ioclRaw);
+      var curList = splitVehicleList_(document.getElementById('vehicleInput').value);
       var list = document.getElementById('vehicleInput').value.split(/[,;\/]+/).map(normVeh_).filter(Boolean);
+      var yellowList = splitVehicleList_(state.psmYellowVehicles || '');
+      var yellowScanned = !!(state.psmParts && state.psmParts.yellow) || yellowList.length > 0;
       if (!iocl && !list.length) { badge.className = 'veh-badge hidden'; return; }
+      // 2+ vehicles from the yellow slip: existing IOCL cross-check.
+      if (list.length >= 2) {
+        if (!iocl) {
+          badge.className = 'veh-badge info';
+          badge.textContent = 'IOCL bill vehicle not read — PSM slip vehicle(s): ' + list.join(', ');
+          return;
+        }
+        if (list.indexOf(iocl) >= 0) {
+          badge.className = 'veh-badge ok';
+          badge.textContent = '✓ IOCL bill vehicle ' + iocl + ' matches PSM slip';
+        } else {
+          badge.className = 'veh-badge warn';
+          badge.textContent = '⚠ IOCL bill vehicle ' + iocl + ' not found in PSM slip vehicles — please verify';
+        }
+        return;
+      }
+      // 0 or 1 vehicle: auto-filled from the White IOCL bill when available.
+      if (iocl && curList.length === 1 && normVeh_(curList[0]) === iocl) {
+        if (yellowList.length === 1 && normVeh_(yellowList[0]) !== iocl) {
+          badge.className = 'veh-badge warn';
+          badge.textContent = '⚠ Yellow slip read ' + yellowList[0] + ' — filled from White Bill ' + ioclRaw + ' (please verify)';
+        } else if (yellowList.length === 1) {
+          badge.className = 'veh-badge ok';
+          badge.textContent = '✓ IOCL bill vehicle ' + iocl + ' matches PSM slip';
+        } else if (yellowScanned) {
+          badge.className = 'veh-badge ok';
+          badge.textContent = '✓ Vehicle from White Bill (' + ioclRaw + ') — yellow slip vehicle not read';
+        } else {
+          badge.className = 'veh-badge info';
+          badge.textContent = '✓ Vehicle from White Bill (' + ioclRaw + ')';
+        }
+        return;
+      }
       if (!iocl) {
         badge.className = 'veh-badge info';
         badge.textContent = 'IOCL bill vehicle not read — PSM slip vehicle(s): ' + (list.join(', ') || '—');
@@ -1904,13 +1986,8 @@
         badge.textContent = '⚠ IOCL bill vehicle ' + iocl + ' — enter the vehicle no(s) from the yellow PSM slip';
         return;
       }
-      if (list.indexOf(iocl) >= 0) {
-        badge.className = 'veh-badge ok';
-        badge.textContent = '✓ IOCL bill vehicle ' + iocl + ' matches PSM slip';
-      } else {
-        badge.className = 'veh-badge warn';
-        badge.textContent = '⚠ IOCL bill vehicle ' + iocl + ' not found in PSM slip vehicles — please verify';
-      }
+      badge.className = 'veh-badge warn';
+      badge.textContent = '⚠ IOCL bill vehicle ' + iocl + ' not found in PSM slip vehicles — please verify';
     }
 
     function updateTechSummary() {
