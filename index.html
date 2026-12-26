@@ -553,6 +553,44 @@
     @media (max-width: 350px) {
       .grid-4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     }
+
+    /* ================= GB-16: two-card PSM / Customer Credit layout ================= */
+    .scan-stack { display: block; }
+    .hint-strip { font-size: 11.5px; color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .hint-strip strong { color: #0f172a; }
+    .bill-card { border-radius: 16px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+    .bill-card.yellow-card { background: #fef9c3; border: 1.5px solid #fde047; }
+    .bill-card.white-card { background: #ffffff; border: 1.5px solid #cbd5e1; }
+    .bill-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .bill-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .bill-icon { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .yellow-card .bill-icon { background: #fde047; border: 1px solid #ca8a04; }
+    .white-card .bill-icon { background: #eff6ff; border: 1px solid #93c5fd; }
+    .bill-name { font-size: 15px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+    .bill-sub { font-size: 11px; color: #475569; margin-top: 1px; }
+    .card-status { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: rgba(15,23,42,0.08); color: #475569; }
+    .card-status.scanning { background: #dbeafe; color: #1d4ed8; }
+    .card-status.done { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .card-status.manual { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .bill-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px; margin-bottom: 10px; }
+    .bill-actions .sbtn { min-height: 44px; font-size: 14px; border-radius: 11px; padding: 8px 12px; }
+    .bill-actions .sbtn-gallery { padding: 8px 13px; font-size: 17px; }
+    .bill-actions .sbtn-manual { font-size: 12.5px; }
+    .yellow-card .bill-actions .sbtn-scan { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+    .yellow-card .bill-actions .sbtn-gallery, .yellow-card .bill-actions .sbtn-manual { border-color: #ca8a04; color: #854d0e; background: #fff; }
+    .white-card .bill-actions .sbtn-scan { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .white-card .bill-actions .sbtn-gallery, .white-card .bill-actions .sbtn-manual { border-color: #cbd5e1; color: #1e3a8a; background: #fff; }
+    .yellow-card .field label { color: #713f12; }
+    .yellow-card .field input { border-color: #eab308; background: #fffef5; }
+    .yellow-card .psm-box { background: transparent; border: none; padding: 0; margin: 0; }
+    .bill-card .field label { text-transform: uppercase; }
+    .photo-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255,255,255,0.75); border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 10px; font-size: 12px; color: #475569; margin: -2px 0 10px; }
+    .yellow-card .photo-strip { border-color: #fde047; }
+    .photo-link { border: none; background: none; color: #1d4ed8; font-weight: 700; font-size: 12px; cursor: pointer; padding: 2px 0; white-space: nowrap; }
+    .photo-host:empty { display: none; }
+    .photo-host .preview-wrap { margin: 0 0 10px; }
+    .photo-host .preview-tools { flex-wrap: wrap; }
+    .amount-input { background: #eff6ff !important; border-color: #60a5fa !important; }
   </style>
 </head>
 <body>
@@ -563,7 +601,7 @@
         <span class="subbrand" id="sheetSubtitle">Loading...</span>
       </div>
       <div class="mode-pills">
-        <button type="button" class="pill active" id="pillOthers" onclick="switchMode('others')" style="border:none;cursor:pointer;">Others</button>
+        <button type="button" class="pill active" id="pillOthers" onclick="switchMode('others')" style="border:none;cursor:pointer;">Customer</button>
         <button type="button" class="pill soon" id="pillPsm" onclick="switchMode('psm')" style="border:none;cursor:pointer;">PSM (2 Bills)</button>
       </div>
     </div>
@@ -614,7 +652,7 @@
         <div class="banner-title">PSM mode is not enabled yet</div>
         <div id="psmNoticeMsg">PSM mode is not enabled yet. Please ask the owner to enable PSM scanning, then tap PSM (2 Bills) again.</div>
       </div>
-      <button class="btn btn-primary" onclick="switchMode('others')">← Back to Others Credit</button>
+      <button class="btn btn-primary" onclick="switchMode('others')">← Back to Customer Credit</button>
     </div>
 
     <!-- Loading / Error Banner -->
@@ -630,38 +668,91 @@
       <button class="btn btn-primary" onclick="resetForNextScan()">📷 Scan Next Bill</button>
     </div>
 
-    <!-- Step 1: Compact scan controls -->
-    <div id="scanCard" class="card scan-card">
+    <!-- Scan + entry cards (GB-16): Yellow PSM Slip on top (PSM only), White IOCL / Customer Credit Bill below -->
+    <div id="scanCard" class="scan-stack hidden">
       <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(this)">
       <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageFile(this)">
 
-      <div class="scan-row">
-        <button type="button" class="sbtn sbtn-primary" id="btnScanCamera" onclick="openLiveScanner()">📷 Camera</button>
+      <!-- Legacy control ids kept hidden for compatibility (not shown to staff) -->
+      <div id="psmScanWrap" class="psm-scan-wrap hidden" aria-hidden="true">
+        <span class="psm-part-name">1. White Bill (IOCL)</span>
+        <button type="button" class="sbtn" id="btnScanCamera" onclick="openLiveScanner()">📷 Camera</button>
         <button type="button" class="sbtn" onclick="document.getElementById('galleryInput').click()">🖼️ Gallery</button>
-        <button type="button" class="sbtn" onclick="openManualEntry()">✏️ Manual</button>
-        <button type="button" class="sbtn sbtn-chip on" id="btnEnhanceToggle">✨ Enhance ON</button>
+        <button type="button" class="sbtn" id="btnScanWhiteLegacy" onclick="startPsmPartScan('white', 'camera')">📷 Scan</button>
+        <button type="button" class="sbtn" onclick="startPsmPartScan('white', 'gallery')">🖼️</button>
+        <span class="psm-part-name">2. Yellow Slip (PSM)</span>
       </div>
-      <div id="psmScanWrap" class="psm-scan-wrap hidden">
-        <div class="psm-part">
-          <span class="psm-part-name">1. White Bill (IOCL)</span>
-          <button type="button" class="sbtn sbtn-primary" id="btnScanWhite" onclick="startPsmPartScan('white', 'camera')">📷 Scan</button>
-          <button type="button" class="sbtn" id="btnGalleryWhite" onclick="startPsmPartScan('white', 'gallery')">🖼️ Gallery</button>
-          <span class="part-badge" id="whiteScanBadge">White</span>
-        </div>
-        <div class="psm-part yellow">
-          <span class="psm-part-name">2. Yellow Slip (PSM)</span>
-          <button type="button" class="sbtn sbtn-primary" id="btnScanYellow" onclick="startPsmPartScan('yellow', 'camera')">📷 Scan</button>
-          <button type="button" class="sbtn" id="btnGalleryYellow" onclick="startPsmPartScan('yellow', 'gallery')">🖼️ Gallery</button>
-          <span class="part-badge" id="yellowScanBadge">Yellow</span>
-        </div>
-        <div class="ocr-hint">Scan the White IOCL bill and the Yellow PSM slip one by one, in either order.</div>
-      </div>
-      <div class="scan-sub">
-        <span id="scanCardTitle">1. Scan IOCL Thermal Bill</span>
+      <div class="hint-strip" id="psmHintStrip">
+        <span id="scanCardTitle">Scan in <strong>either order</strong> — or type manually</span>
         <span class="status-dot" id="ocrEngineBadge">OCR Ready</span>
       </div>
       <div id="ocrEngineHint" class="ocr-hint hidden"></div>
 
+      <!-- Card 1: Yellow PSM Slip (PSM mode only) -->
+      <div id="yellowCard" class="bill-card yellow-card hidden">
+        <div class="bill-head">
+          <div class="bill-title">
+            <div class="bill-icon">📄</div>
+            <div>
+              <div class="bill-name">Yellow PSM Slip</div>
+              <div class="bill-sub">Receipt, Pass &amp; Slip No.</div>
+            </div>
+          </div>
+          <span class="card-status" id="yellowScanBadge">Tap to scan</span>
+        </div>
+        <div class="scan-row">
+          <button type="button" class="sbtn sbtn-scan" id="btnScanYellow" onclick="startPsmPartScan('yellow', 'camera')">📷 Scan Yellow Bill</button>
+          <button type="button" class="sbtn sbtn-gallery" id="btnGalleryYellow" onclick="startPsmPartScan('yellow', 'gallery')" title="Choose from gallery" aria-label="Yellow slip from gallery">🖼️</button>
+          <button type="button" class="sbtn sbtn-manual" id="btnManualYellow" onclick="manualEntryFor_('yellow')">✏️ Manual</button>
+        </div>
+        <div id="yellowPhotoStrip" class="photo-strip hidden">
+          <span>📎 Yellow slip photo captured</span>
+          <button type="button" class="photo-link" id="yellowPhotoToggle" onclick="togglePhotoPanel_('yellow')">View / Crop ▸</button>
+        </div>
+        <div id="yellowPhotoHost" class="photo-host"></div>
+
+        <!-- PSM Yellow Indent Slip Fields (shown only in PSM mode) -->
+        <div id="psmFieldsWrap" class="psm-box">
+          <div class="psm-grid">
+            <div class="field">
+              <label for="receiptNoInput">Receipt No. *</label>
+              <input type="text" id="receiptNoInput" inputmode="numeric" placeholder="e.g. 12493" onchange="scheduleDupCheck()">
+            </div>
+            <div class="field">
+              <label for="slipNoInput">Slip No. *</label>
+              <input type="text" id="slipNoInput" placeholder="e.g. 09T001097, 09T001098" autocapitalize="characters" onchange="scheduleDupCheck()">
+            </div>
+            <div class="field">
+              <label for="passNoInput">Pass No. *</label>
+              <input type="text" id="passNoInput" placeholder="e.g. 3283, 3325">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: White IOCL Bill (PSM) / Customer Credit Bill (Customer mode) -->
+    <div id="formCard" class="card form-card bill-card white-card hidden">
+      <div class="bill-head">
+        <div class="bill-title">
+          <div class="bill-icon">🧾</div>
+          <div>
+            <div class="bill-name" id="formCardTitle">Customer Credit Bill</div>
+            <div class="bill-sub" id="formCardSub">Customer, Bill No., Qty, Rate &amp; Amount</div>
+          </div>
+        </div>
+        <span class="card-status" id="whiteScanBadge">Tap to scan</span>
+      </div>
+      <div class="scan-row">
+        <button type="button" class="sbtn sbtn-scan" id="btnScanWhite" onclick="startWhiteScan_('camera')">📷 Scan Credit Bill</button>
+        <button type="button" class="sbtn sbtn-gallery" id="btnGalleryWhite" onclick="startWhiteScan_('gallery')" title="Choose from gallery" aria-label="Bill from gallery">🖼️</button>
+        <button type="button" class="sbtn sbtn-manual" id="btnManualWhite" onclick="manualEntryFor_('white')">✏️ Manual</button>
+      </div>
+      <div id="whitePhotoStrip" class="photo-strip hidden">
+        <span>📎 Bill photo captured</span>
+        <button type="button" class="photo-link" id="whitePhotoToggle" onclick="togglePhotoPanel_('white')">View / Crop ▸</button>
+      </div>
+      <div id="whitePhotoHost" class="photo-host">
       <div id="previewBox" class="preview-wrap hidden">
         <img id="previewImg" alt="Bill preview" title="Tap to zoom">
         <div class="preview-side">
@@ -670,6 +761,7 @@
             <button type="button" class="tool-btn" id="btnZoom">🔍 Zoom</button>
             <button type="button" class="tool-btn" id="btnCrop">✂️ Crop</button>
             <button type="button" class="tool-btn" id="btnRescan">🔄 Re-scan</button>
+            <button type="button" class="tool-btn" id="btnEnhanceToggle">✨ Enhance ON</button>
           </div>
         </div>
       </div>
@@ -691,14 +783,9 @@
           <button type="button" class="btn btn-navy" id="btnCropApply">Apply Crop &amp; Re-scan</button>
         </div>
       </div>
-    </div>
-
-    <!-- Step 2: Compact Review & Confirm Form -->
-    <div id="formCard" class="card form-card hidden">
-      <div class="card-title">
-        <span id="formCardTitle">2. Select Customer &amp; Confirm</span>
-        <span class="status-dot ok" id="dupBadge">Checking...</span>
       </div>
+
+      <div style="display:flex;justify-content:flex-end;margin:-4px 0 4px;"><span class="status-dot" id="dupBadge"></span></div>
 
       <!-- Duplicate Block / Warning Banner -->
       <div id="dupBanner" class="banner hidden">
@@ -712,25 +799,6 @@
 
       <!-- OCR Warnings -->
       <div id="ocrWarnBanner" class="banner banner-amber hidden"></div>
-
-      <!-- PSM Yellow Indent Slip Fields (shown only in PSM mode) -->
-      <div id="psmFieldsWrap" class="hidden psm-box">
-        <div class="psm-title">📄 Yellow PSM Indent Slip</div>
-        <div class="psm-grid">
-          <div class="field">
-            <label for="receiptNoInput">Receipt No. *</label>
-            <input type="text" id="receiptNoInput" inputmode="numeric" placeholder="e.g. 12493" onchange="scheduleDupCheck()">
-          </div>
-          <div class="field">
-            <label for="slipNoInput">Slip No. *</label>
-            <input type="text" id="slipNoInput" placeholder="e.g. 09T001097, 09T001098" autocapitalize="characters" onchange="scheduleDupCheck()">
-          </div>
-          <div class="field">
-            <label for="passNoInput">Pass No. *</label>
-            <input type="text" id="passNoInput" placeholder="e.g. 3283, 3325">
-          </div>
-        </div>
-      </div>
 
       <!-- Customer Picker (Primary User Action) -->
       <div class="field" id="customerFieldWrap">
@@ -808,7 +876,7 @@
 
       <!-- More details accordion (closed by default) -->
       <details class="tech-strip" id="moreDetails">
-        <summary>More details (FCC / FIP / Nozzle / Remarks / Raw OCR) · <span id="techSummaryText">Tap to view/edit</span></summary>
+        <summary>Remarks &amp; Pump Details (FCC / FIP / Nozzle) · <span id="techSummaryText">Tap to view/edit</span></summary>
         <details class="tech-strip inner" id="techDetails">
           <summary style="display:none"></summary>
           <div class="grid-3" style="margin-top:8px;">
@@ -998,15 +1066,12 @@
       var isPsm = state.mode === 'psm';
       document.getElementById('pillOthers').className = 'pill ' + (isPsm ? 'soon' : 'active');
       document.getElementById('pillPsm').className = 'pill ' + (isPsm ? 'active' : (state.psmConfigured ? 'soon' : 'soon'));
-      document.getElementById('scanCardTitle').textContent = isPsm ? 'Scan White IOCL Bill + Yellow PSM Slip (one by one)' : '1. Scan IOCL Thermal Bill';
-      var psmWrap = document.getElementById('psmScanWrap');
-      if (psmWrap) psmWrap.classList.toggle('hidden', !isPsm);
-      document.getElementById('btnScanCamera').classList.toggle('hidden', isPsm);
-      var galBtn = document.querySelector('#scanCard .scan-row .sbtn:nth-child(2)');
-      if (galBtn) galBtn.classList.toggle('hidden', isPsm);
-      var scanRow = document.querySelector('#scanCard .scan-row');
-      if (scanRow) scanRow.classList.toggle('psm-tools', isPsm);
-      document.getElementById('psmFieldsWrap').classList.toggle('hidden', !isPsm);
+      document.getElementById('scanCardTitle').innerHTML = isPsm ? 'Scan in <strong>either order</strong> — or type manually' : 'Scan the bill — or type manually';
+      document.getElementById('yellowCard').classList.toggle('hidden', !isPsm);
+      document.getElementById('btnScanWhite').textContent = isPsm ? '📷 Scan White Bill' : '📷 Scan Credit Bill';
+      document.getElementById('formCardTitle').textContent = isPsm ? 'White IOCL Bill' : 'Customer Credit Bill';
+      document.getElementById('formCardSub').textContent = isPsm ? 'Bill No., Qty, Rate, Amount & Vehicle' : 'Customer, Bill No., Qty, Rate & Amount';
+      renderCardStatus_();
       document.getElementById('customerFieldWrap').classList.toggle('hidden', isPsm);
       document.getElementById('billVehRow').classList.toggle('psm-veh', isPsm);
       document.getElementById('vehicleInput').placeholder = isPsm ? 'e.g. TN32S8076, TN25H7317' : 'TN46AB3967';
@@ -1048,8 +1113,10 @@
           state.customers = res.customers || [];
           state.latestRates = res.latestRates || {};
           state.recentScans = res.recentScans || [];
+          document.getElementById('scanCard').classList.remove('hidden');
+          document.getElementById('formCard').classList.remove('hidden');
           document.getElementById('sheetSubtitle').textContent =
-            res.sheetInfo.tabName + (res.sheetInfo.fy ? (' · FY ' + res.sheetInfo.fy) : '');
+            (state.mode === 'psm' ? 'PSM CreditEntry' : 'Customer Credit') + (res.sheetInfo && res.sheetInfo.fy ? (' · FY ' + res.sheetInfo.fy) : '');
           renderOcrEngineBadge_(res);
           renderTopCustomerChips();
           renderRecentScans();
@@ -1109,6 +1176,9 @@
     }
 
     // ---- IMAGE CAPTURE + DRIVE-SCANNER-STYLE ENHANCEMENT ----
+    var SCAN_MAX_DIM_ = 1200;      // GB-16: longest side of the uploaded scan (was 1800 x 2600)
+    var SCAN_JPEG_QUALITY_ = 0.78;  // GB-16: upload JPEG quality (was 0.92)
+    var LOCK_HOLD_MS_ = 450;        // GB-16: steady green-lock time before auto capture (was ~560 ms = 5 matching frames at 140 ms)
     var scanImg = {
       sourceCanvas: null,   // downscaled original (color)
       manualCrop: null,     // {x0,y0,x1,y1} normalized 0..1 on sourceCanvas, set by crop editor
@@ -1146,15 +1216,15 @@
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('cropEditor').classList.add('hidden');
 
-      var previewBox = document.getElementById('previewBox');
       var previewStatus = document.getElementById('previewStatus');
-      previewBox.classList.remove('hidden');
+      setCardScanning_(currentPhotoKey_());
       previewStatus.innerHTML = '<span class="spinner"></span> Loading photo...';
       scanImg.manualCrop = null;
 
       loadImageFileToCanvas(file, function(err, canvas) {
         if (err) {
           previewStatus.textContent = 'Could not read image: ' + err;
+          cardStatus_[currentPhotoKey_()] = 'idle'; renderCardStatus_();
           return;
         }
         scanImg.sourceCanvas = canvas;
@@ -1168,9 +1238,8 @@
       reader.onload = function(ev) {
         var dataUrl = ev.target.result;
         var done = function(img) {
-          var maxW = 1800, maxH = 2600;
           var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-          var ratio = Math.min(1, maxW / w, maxH / h);
+          var ratio = Math.min(1, SCAN_MAX_DIM_ / Math.max(w, h)); // GB-16: longest side <= 1200px
           w = Math.max(1, Math.round(w * ratio));
           h = Math.max(1, Math.round(h * ratio));
           var canvas = document.createElement('canvas');
@@ -1209,9 +1278,10 @@
       } catch (e) {
         out = { canvas: scanImg.sourceCanvas, note: 'Enhancement skipped' };
       }
-      var dataUrl = out.canvas.toDataURL('image/jpeg', 0.92);
+      var dataUrl = out.canvas.toDataURL('image/jpeg', SCAN_JPEG_QUALITY_);
       scanImg.lastUpload = dataUrl;
       previewImg.src = dataUrl;
+      rememberPhoto_(dataUrl);
       previewStatus.innerHTML = '<span class="spinner"></span> Reading ' + (part === 'yellow' ? 'Yellow PSM slip' : 'IOCL bill') + '... (' + escapeHtml(out.note || '') + ')';
       sendToOcr(dataUrl);
     }
@@ -1481,8 +1551,8 @@
       } else {
         note = 'original';
       }
-      // Keep output width <= 1800; upscale small crops a little for sharper digits (max 1.6x)
-      var scale = Math.min(1800 / rect.w, 2600 / rect.h);
+      // GB-16: keep longest output side <= 1200px; upscale small crops a little for sharper digits (max 1.6x)
+      var scale = SCAN_MAX_DIM_ / Math.max(rect.w, rect.h);
       var cropped = rect.w < sw || rect.h < sh;
       if (!cropped && scale > 1) scale = 1;
       if (scale > 1.6) scale = 1.6;
@@ -1712,11 +1782,11 @@
       return f;
     }
 
+    // Legacy badge labels: 'White ✓' / 'Yellow ✓' (now shown as card status pills)
     function updatePsmPartBadges_() {
       var w = document.getElementById('whiteScanBadge');
       var y = document.getElementById('yellowScanBadge');
-      if (w) { w.textContent = state.psmParts.white ? 'White ✓' : 'White'; w.className = 'part-badge' + (state.psmParts.white ? ' done' : ''); }
-      if (y) { y.textContent = state.psmParts.yellow ? 'Yellow ✓' : 'Yellow'; y.className = 'part-badge' + (state.psmParts.yellow ? ' done' : ''); }
+      renderCardStatus_();
     }
 
     function clearPsmParts_() {
@@ -1743,6 +1813,7 @@
       state.scanned = true;
       clearFieldHighlights();
       document.getElementById('formCard').classList.remove('hidden');
+      cardStatus_.white = 'idle'; renderCardStatus_();
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('customerInput').value = 'PSM';
 
@@ -1825,6 +1896,9 @@
       state.psmYellowVehicles = '';
       clearPsmParts_();
       updateVehicleMatchBadge();
+      // GB-16: OCR failed / manual fallback -> show 'Manual' on the card being filled
+      cardStatus_[currentPhotoKey_()] = 'manual';
+      renderCardStatus_();
       renderRateQtyHints({ product: 'HSD', rate: '', quantity: '' });
       document.getElementById('techDetails').open = true;
       document.getElementById('moreDetails').open = true;
@@ -1833,6 +1907,7 @@
     function populateFormFromScan(parsed, dup) {
       state.manualEntry = false;
       state.scanned = true;
+      cardStatus_.white = 'idle'; if (state.mode === 'psm' && (parsed.receiptNo || parsed.slipNo || parsed.passNo)) { state.psmParts.yellow = true; state.psmParts.white = true; } renderCardStatus_();
       clearFieldHighlights();
       document.getElementById('formCard').classList.remove('hidden');
       document.getElementById('successCard').classList.add('hidden');
@@ -2458,6 +2533,7 @@
           state.recentScans = res.recentScans || state.recentScans;
           renderRecentScans();
           document.getElementById('formCard').classList.add('hidden');
+          document.getElementById('scanCard').classList.add('hidden');
           document.getElementById('previewBox').classList.add('hidden');
           document.getElementById('successDetails').innerHTML =
             '<strong>' + escapeHtml(payload.customer) + '</strong>' +
@@ -2478,16 +2554,27 @@
 
     function resetForNextScan() {
       showGlobalError('');
-      document.getElementById('formCard').classList.add('hidden');
+      clearPsmParts_();
+      if (document.getElementById('pinCard').classList.contains('hidden') && document.getElementById('psmNoticeCard').classList.contains('hidden')) {
+        document.getElementById('scanCard').classList.remove('hidden');
+        document.getElementById('formCard').classList.remove('hidden');
+      }
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('previewBox').classList.add('hidden');
+      ['dateInput', 'timeInput', 'qtyInput', 'rateInput', 'fccInput', 'fipInput', 'nozzleInput', 'remarksInput', 'productInput'].forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ''; });
+      ['qtyHint', 'rateHint', 'printedAmountHint', 'amountHint', 'shortBillHint'].forEach(function(id) { var el = document.getElementById(id); if (el) el.textContent = ''; });
+      document.getElementById('ocrWarnBanner').classList.add('hidden');
+      document.getElementById('rawOcrText').textContent = 'No scan yet.';
+      state.scanned = false;
+      state.manualEntry = false;
+      cardStatus_ = { yellow: 'idle', white: 'idle' };
+      clearPhotos_();
       clearCustomerSelection(false);
       clearFieldHighlights();
       document.getElementById('vehicleInput').value = '';
       document.getElementById('amountInput').value = '';
       state.ioclVehicleNo = '';
       updateVehicleMatchBadge();
-      clearPsmParts_();
       ['receiptNoInput', 'slipNoInput', 'passNoInput', 'billNoInput'].forEach(function(id) { document.getElementById(id).value = ''; });
       document.getElementById('vehicleChips').innerHTML = '';
       document.getElementById('cropEditor').classList.add('hidden');
@@ -2571,16 +2658,16 @@
     function cropHalf_(src, x0f, x1f) {
       var x = Math.round(src.width * x0f), w = Math.max(1, Math.round(src.width * (x1f - x0f)));
       var c = document.createElement('canvas');
-      var scale = Math.min(1, 1400 / w);
+      var scale = Math.min(1, SCAN_MAX_DIM_ / w);
       c.width = Math.round(w * scale); c.height = Math.round(src.height * scale);
       var ctx = c.getContext('2d');
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(src, x, 0, w, src.height, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.88);
+      return c.toDataURL('image/jpeg', SCAN_JPEG_QUALITY_);
     }
 
     // ---- LIVE EDGE-LOCK SCANNER ----
-    var live = { stream: null, timer: null, autoLock: true, history: [], stable: 0, captured: false, work: null };
+    var live = { stream: null, timer: null, autoLock: true, history: [], stable: 0, stableSince: 0, captured: false, work: null };
 
     function systemCameraFallback_() {
       closeLiveScanner();
@@ -2598,7 +2685,7 @@
           var v = document.getElementById('liveVideo');
           v.srcObject = stream;
           modal.classList.remove('hidden');
-          live.captured = false; live.history = []; live.stable = 0;
+          live.captured = false; live.history = []; live.stable = 0; live.stableSince = 0;
           var pr = v.play && v.play();
           if (pr && pr.catch) pr.catch(function() {});
           startLiveLoop_();
@@ -2615,15 +2702,16 @@
 
     function toggleAutoLock() {
       live.autoLock = !live.autoLock;
-      live.stable = 0; live.history = [];
+      live.stable = 0; live.stableSince = 0; live.history = [];
       document.getElementById('btnAutoLock').textContent = live.autoLock ? 'Auto-Lock ON' : 'Auto-Lock OFF';
     }
 
     /** Pure helper: is the newest box stable vs previous boxes? boxes are {x,y,w,h} in 0..1 or null. */
-    function isEdgeBoxStable_(boxes, tol) {
+    function isEdgeBoxStable_(boxes, tol, need) {
       tol = tol || 0.025;
-      if (!boxes || boxes.length < 5) return false;
-      var last = boxes.slice(-5);
+      need = need || 5;
+      if (!boxes || boxes.length < need) return false;
+      var last = boxes.slice(-need);
       for (var i = 0; i < last.length; i++) if (!last[i]) return false;
       var ref = last[0];
       for (var j = 1; j < last.length; j++) {
@@ -2655,10 +2743,12 @@
       } catch (e) { box = null; }
       live.history.push(box);
       if (live.history.length > 6) live.history.shift();
-      var stable = !!box && isEdgeBoxStable_(live.history);
-      if (stable) live.stable++; else live.stable = 0;
+      // GB-16: green lock once the detected edges stop moving (2 matching frames), then auto-capture
+      // after LOCK_HOLD_MS_ (450 ms) of steady lock, timed from the first locked frame.
+      var stable = !!box && isEdgeBoxStable_(live.history, 0.025, 2);
+      if (stable) { live.stable++; if (!live.stableSince) live.stableSince = Date.now() - 140; } // count from the first of the 2 matching frames else { live.stable = 0; live.stableSince = 0; }
       drawLiveOverlay_(box, stable);
-      if (stable && live.autoLock && live.stable >= 1) captureLiveFrame();
+      if (stable && live.autoLock && live.stableSince && (Date.now() - live.stableSince) >= LOCK_HOLD_MS_) captureLiveFrame();
     }
 
     function drawLiveOverlay_(box, stable) {
@@ -2703,7 +2793,7 @@
       ctx.fillStyle = stable ? '#22c55e' : '#facc15';
       ctx.fillText(stable ? 'Edges locked — hold steady…' : 'Edges found — hold steady…', W / 2, Math.max(20, y - 10));
       if (stable && live.autoLock) {
-        var prog = Math.min(1, live.history.filter(Boolean).length / 5);
+        var prog = Math.min(1, live.stableSince ? (Date.now() - live.stableSince) / LOCK_HOLD_MS_ : 0);
         ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(W / 2 - 80, y + h + 12, 160, 6);
         ctx.fillStyle = '#22c55e'; ctx.fillRect(W / 2 - 80, y + h + 12, 160 * prog, 6);
       }
@@ -2715,7 +2805,7 @@
       if (!v.videoWidth) return;
       live.captured = true;
       var c = document.createElement('canvas');
-      var ratio = Math.min(1, 1800 / v.videoWidth, 2600 / v.videoHeight);
+      var ratio = Math.min(1, SCAN_MAX_DIM_ / Math.max(v.videoWidth, v.videoHeight));
       c.width = Math.round(v.videoWidth * ratio); c.height = Math.round(v.videoHeight * ratio);
       c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
       var flash = document.getElementById('liveFlash');
@@ -2727,7 +2817,7 @@
         clearFieldHighlights();
         document.getElementById('successCard').classList.add('hidden');
         document.getElementById('cropEditor').classList.add('hidden');
-        document.getElementById('previewBox').classList.remove('hidden');
+        setCardScanning_(currentPhotoKey_());
         scanImg.manualCrop = null;
         scanImg.sourceCanvas = c;
         state.activeScanPart = currentPsmPart_();
@@ -2755,6 +2845,151 @@
         } catch (e) {}
       }
       return payload;
+    }
+
+    // ---- GB-16: card status pills, compact photo strips, manual focus ----
+    var cardStatus_ = { yellow: 'idle', white: 'idle' };
+    var photoStore_ = {};      // key ('yellow' | 'white') -> { src, sourceCanvas, manualCrop, part }
+    var photoOpenKey_ = '';    // which card's photo panel is expanded ('' = all collapsed)
+
+    function photoKeyForPart_(part) {
+      return (state.mode === 'psm' && part === 'yellow') ? 'yellow' : 'white';
+    }
+    function currentPhotoKey_() {
+      return photoKeyForPart_(state.mode === 'psm' ? (state.activeScanPart || state.pendingScanPart) : '');
+    }
+
+    function renderCardStatus_() {
+      function paint(id, st, scanned) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var text = 'Tap to scan', cls = 'card-status';
+        if (st === 'scanning') { text = 'Scanning…'; cls += ' scanning'; }
+        else if (scanned) { text = '✓ Scanned'; cls += ' done'; }
+        else if (st === 'manual') { text = 'Manual'; cls += ' manual'; }
+        el.textContent = text;
+        el.className = cls;
+      }
+      var isPsm = state.mode === 'psm';
+      paint('yellowScanBadge', cardStatus_.yellow, isPsm && state.psmParts.yellow);
+      paint('whiteScanBadge', cardStatus_.white, isPsm ? state.psmParts.white : (state.scanned && !state.manualEntry));
+    }
+
+    function setCardScanning_(key) {
+      cardStatus_[key] = 'scanning';
+      renderCardStatus_();
+    }
+
+    function placePhotoPanel_(key) {
+      var host = document.getElementById(key === 'yellow' ? 'yellowPhotoHost' : 'whitePhotoHost');
+      var pb = document.getElementById('previewBox');
+      var ce = document.getElementById('cropEditor');
+      if (!host || !pb || !ce) return;
+      if (pb.parentNode !== host) host.appendChild(pb);
+      if (ce.parentNode !== host) host.appendChild(ce);
+    }
+
+    function refreshPhotoStrips_() {
+      ['yellow', 'white'].forEach(function(k) {
+        var strip = document.getElementById(k === 'yellow' ? 'yellowPhotoStrip' : 'whitePhotoStrip');
+        var toggle = document.getElementById(k === 'yellow' ? 'yellowPhotoToggle' : 'whitePhotoToggle');
+        if (strip) strip.classList.toggle('hidden', !photoStore_[k]);
+        if (toggle) toggle.textContent = (photoOpenKey_ === k) ? 'Hide ▴' : 'View / Crop ▸';
+      });
+      var pb = document.getElementById('previewBox');
+      var ce = document.getElementById('cropEditor');
+      if (!photoOpenKey_ || !photoStore_[photoOpenKey_]) {
+        if (pb) pb.classList.add('hidden');
+        if (ce) ce.classList.add('hidden');
+        photoOpenKey_ = '';
+      }
+    }
+
+    /** Called when a processed photo is ready: remember it per card and show the compact 1-line strip (collapsed). */
+    function rememberPhoto_(dataUrl) {
+      var key = currentPhotoKey_();
+      photoStore_[key] = {
+        src: dataUrl,
+        sourceCanvas: scanImg.sourceCanvas,
+        manualCrop: scanImg.manualCrop,
+        part: state.mode === 'psm' ? (state.activeScanPart || state.pendingScanPart || '') : ''
+      };
+      placePhotoPanel_(key);
+      if (photoOpenKey_ && photoOpenKey_ !== key) {
+        photoOpenKey_ = '';
+        document.getElementById('cropEditor').classList.add('hidden');
+      }
+      var pb = document.getElementById('previewBox');
+      if (photoOpenKey_ === key) pb.classList.remove('hidden'); else pb.classList.add('hidden');
+      refreshPhotoStrips_();
+    }
+
+    function togglePhotoPanel_(key) {
+      var ph = photoStore_[key];
+      if (!ph) return;
+      if (scanImg.busy) { showToast('Please wait — the photo is still being read.'); return; }
+      if (photoOpenKey_ === key) {
+        photoOpenKey_ = '';
+        refreshPhotoStrips_();
+        return;
+      }
+      photoOpenKey_ = key;
+      placePhotoPanel_(key);
+      document.getElementById('cropEditor').classList.add('hidden');
+      document.getElementById('previewImg').src = ph.src;
+      scanImg.sourceCanvas = ph.sourceCanvas;
+      scanImg.manualCrop = ph.manualCrop || null;
+      if (state.mode === 'psm' && ph.part) { state.activeScanPart = ph.part; state.pendingScanPart = ph.part; }
+      var pb = document.getElementById('previewBox');
+      pb.classList.remove('hidden');
+      refreshPhotoStrips_();
+    }
+
+    function clearPhotos_() {
+      photoStore_ = {};
+      photoOpenKey_ = '';
+      refreshPhotoStrips_();
+    }
+
+    function startWhiteScan_(source) {
+      if (state.mode === 'psm') { startPsmPartScan('white', source); return; }
+      state.pendingScanPart = '';
+      state.activeScanPart = '';
+      if (source === 'gallery') document.getElementById('galleryInput').click();
+      else openLiveScanner();
+    }
+
+    function manualEntryFor_(which) {
+      var ids;
+      if (which === 'yellow') {
+        cardStatus_.yellow = 'manual';
+        ids = ['receiptNoInput', 'passNoInput', 'slipNoInput'];
+      } else {
+        cardStatus_.white = 'manual';
+        if (state.mode !== 'psm' && !state.scanned) state.manualEntry = true;
+        var d = document.getElementById('dateInput');
+        if (d && !d.value) {
+          var t = new Date();
+          d.value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+        }
+        ids = ['billNoInput', 'vehicleInput', 'qtyInput', 'rateInput', 'amountInput'];
+        if (state.mode !== 'psm') {
+          var ci = document.getElementById('customerInput');
+          if (ci && !ci.value.trim()) ids.unshift('customerInput');
+          else ids.unshift('billNoInput');
+        }
+      }
+      renderCardStatus_();
+      var target = null;
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el && !String(el.value || '').trim()) { target = el; break; }
+      }
+      if (!target) target = document.getElementById(ids[0]);
+      if (target) {
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        setTimeout(function() { try { target.focus({ preventScroll: true }); } catch (e2) { try { target.focus(); } catch (e3) {} } }, 250);
+      }
     }
   </script>
     <div id="liveScanner" class="live-scanner hidden">
