@@ -1161,12 +1161,12 @@
       if (!scanImg.sourceCanvas) return;
       var previewImg = document.getElementById('previewImg');
       var previewStatus = document.getElementById('previewStatus');
-      previewStatus.innerHTML = '<span class="spinner"></span> ' + (scanImg.enhance ? 'Enhancing scan (auto-crop + crisp B&W)...' : 'Preparing original photo...');
+      previewStatus.innerHTML = '<span class="spinner"></span> ' + (scanImg.enhance ? ((state.mode === 'psm' && currentPsmPart_() !== 'white') ? 'Enhancing scan (auto-crop + colour for yellow slip)...' : 'Enhancing scan (auto-crop + crisp B&W)...') : 'Preparing original photo...');
 
       var out;
       var part = currentPsmPart_();
       if (part) state.activeScanPart = part;
-      var canvasMode = (state.mode === 'psm' && part === 'white') ? 'others' : state.mode;
+      var canvasMode = (state.mode === 'psm' && part === 'white') ? 'others' : ((state.mode === 'psm' && part === 'yellow') ? 'yellow' : state.mode);
       try {
         out = buildScanCanvas(scanImg.sourceCanvas, scanImg.enhance, scanImg.manualCrop, canvasMode);
       } catch (e) {
@@ -1191,7 +1191,7 @@
             openManualEntry();
             return;
           }
-          previewStatus.textContent = '✓ Scanned via ' + res.engine + (scanImg.enhance ? ' · Enhanced B&W' : ' · Original');
+          previewStatus.textContent = '✓ Scanned via ' + res.engine + (scanImg.enhance ? ((state.mode === 'psm' && state.activeScanPart !== 'white') ? ' · Enhanced colour' : ' · Enhanced B&W') : ' · Original');
           state.rawOcrText = res.rawTextPreview || '';
           var resPart = state.mode === 'psm' ? state.activeScanPart : '';
           if (resPart === 'white' || resPart === 'yellow') mergePsmPartScan_(res.parsed || {}, res.duplicate, resPart, res.rawTextPreview || '');
@@ -1379,6 +1379,52 @@
       return canvas;
     }
 
+
+    // Yellow PSM slip: keep colour (red/black printed "No.", blue/black pen on yellow paper) with
+    // gentle contrast + mild sharpening. Never the harsh B&W thermal threshold used for IOCL bills.
+    function enhanceYellowSlip_(canvas) {
+      var w = canvas.width, h = canvas.height;
+      var ctx = canvas.getContext('2d');
+      var imgData = ctx.getImageData(0, 0, w, h);
+      var d = imgData.data;
+      var n = w * h;
+      var c = 1.22, ic = 128 * (1 - c);
+      var src = new Float32Array(n * 3);
+      for (var i = 0, p = 0; i < n; i++, p += 4) {
+        for (var ch = 0; ch < 3; ch++) {
+          var vv = d[p + ch] * c + ic;
+          src[i * 3 + ch] = vv < 0 ? 0 : (vv > 255 ? 255 : vv);
+        }
+      }
+      function blurChan_(ch) {
+        var out = new Float32Array(n);
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            var sum = 0, cnt = 0;
+            for (var yy = y > 0 ? y - 1 : 0; yy <= (y < h - 1 ? y + 1 : h - 1); yy++) {
+              for (var xx = x > 0 ? x - 1 : 0; xx <= (x < w - 1 ? x + 1 : w - 1); xx++) {
+                sum += src[(yy * w + xx) * 3 + ch];
+                cnt++;
+              }
+            }
+            out[y * w + x] = sum / cnt;
+          }
+        }
+        return out;
+      }
+      var bl = [blurChan_(0), blurChan_(1), blurChan_(2)];
+      for (var i2 = 0, p2 = 0; i2 < n; i2++, p2 += 4) {
+        for (var ch2 = 0; ch2 < 3; ch2++) {
+          var v0 = src[i2 * 3 + ch2];
+          var o = v0 + 0.45 * (v0 - bl[ch2][i2]);
+          d[p2 + ch2] = o < 0 ? 0 : (o > 255 ? 255 : o);
+        }
+        d[p2 + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
     function buildScanCanvas(src, enhance, manualCrop, mode) {
       var sw = src.width, sh = src.height;
       var rect = { x: 0, y: 0, w: sw, h: sh };
@@ -1413,7 +1459,11 @@
       octx.imageSmoothingQuality = 'high';
       octx.drawImage(src, rect.x, rect.y, rect.w, rect.h, 0, 0, ow, oh);
       if (enhance) {
-        if (mode === 'psm') {
+        if (mode === 'yellow') {
+          // Standalone yellow PSM slip (one-by-one scan): colour + gentle contrast/sharpening
+          try { enhanceYellowSlip_(out); } catch (e3) {}
+          note += ' · color (yellow slip)';
+        } else if (mode === 'psm') {
           // PSM photo contains a yellow slip: keep color, just boost contrast slightly
           try {
             var id = octx.getImageData(0, 0, ow, oh), dd = id.data, c = 1.2, ic = 128 * (1 - c);
