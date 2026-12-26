@@ -572,6 +572,10 @@
     .card-status.scanning { background: #dbeafe; color: #1d4ed8; }
     .card-status.done { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .card-status.manual { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    button.card-status { font-family: inherit; line-height: inherit; border: 1px solid transparent; cursor: pointer; -webkit-appearance: none; appearance: none; min-height: 26px; touch-action: manipulation; transition: transform 0.08s ease, filter 0.12s ease; }
+    button.card-status:active { transform: scale(0.95); filter: brightness(0.94); }
+    button.card-status:disabled { cursor: default; opacity: 0.85; }
+    button.card-status:disabled:active { transform: none; filter: none; }
     .bill-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px; margin-bottom: 10px; }
     .bill-actions .sbtn { min-height: 44px; font-size: 14px; border-radius: 11px; padding: 8px 12px; }
     .bill-actions .sbtn-gallery { padding: 8px 13px; font-size: 17px; }
@@ -698,7 +702,7 @@
               <div class="bill-sub">Receipt, Pass &amp; Slip No.</div>
             </div>
           </div>
-          <span class="card-status" id="yellowScanBadge">Tap to scan</span>
+          <button type="button" class="card-status" id="yellowScanBadge" onclick="statusChipScan_('yellow')" aria-label="Scan Yellow PSM slip with camera" title="Tap to scan">Tap to scan</button>
         </div>
         <div class="scan-row">
           <button type="button" class="sbtn sbtn-scan" id="btnScanYellow" onclick="startPsmPartScan('yellow', 'camera')">📷 Scan Yellow Bill</button>
@@ -741,7 +745,7 @@
             <div class="bill-sub" id="formCardSub">Customer, Bill No., Qty, Rate &amp; Amount</div>
           </div>
         </div>
-        <span class="card-status" id="whiteScanBadge">Tap to scan</span>
+        <button type="button" class="card-status" id="whiteScanBadge" onclick="statusChipScan_('white')" aria-label="Scan bill with camera" title="Tap to scan">Tap to scan</button>
       </div>
       <div class="scan-row">
         <button type="button" class="sbtn sbtn-scan" id="btnScanWhite" onclick="startWhiteScan_('camera')">📷 Scan Credit Bill</button>
@@ -2869,10 +2873,19 @@
         else if (st === 'manual') { text = 'Manual'; cls += ' manual'; }
         el.textContent = text;
         el.className = cls;
+        el.disabled = (st === 'scanning');
       }
       var isPsm = state.mode === 'psm';
       paint('yellowScanBadge', cardStatus_.yellow, isPsm && state.psmParts.yellow);
       paint('whiteScanBadge', cardStatus_.white, isPsm ? state.psmParts.white : (state.scanned && !state.manualEntry));
+    }
+
+    // GB-16b: tapping a card's status chip opens the same camera scan as that card's Scan button.
+    function statusChipScan_(which) {
+      var key = (which === 'yellow' && state.mode === 'psm') ? 'yellow' : 'white';
+      if (cardStatus_[key] === 'scanning' || scanImg.busy) return; // ignore taps while this photo is being read
+      if (key === 'yellow') startPsmPartScan('yellow', 'camera');
+      else startWhiteScan_('camera');
     }
 
     function setCardScanning_(key) {
