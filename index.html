@@ -495,6 +495,15 @@
     .cust-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px; margin-top: 5px; }
     .customer-list { max-height: 180px; }
     .selected-customer { margin-top: 4px; padding: 4px 8px; font-size: 12.5px; border-radius: 8px; }
+    .psm-scan-wrap { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+    .psm-scan-wrap.hidden { display: none; }
+    .psm-part { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 5px; align-items: center; padding: 5px 6px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; }
+    .psm-part.yellow { background: #fefce8; border-color: #fde047; }
+    .psm-part-name { font-size: 12px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+    .psm-part .sbtn { min-height: 38px; padding: 5px 7px; font-size: 12px; }
+    .part-badge { font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: #f1f5f9; color: #64748b; white-space: nowrap; }
+    .part-badge.done { background: #dcfce7; color: #15803d; }
+    .scan-row.psm-tools { grid-template-columns: 1fr 1.2fr; }
     .psm-box { background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 6px 8px 2px; margin-bottom: 6px; }
     .psm-title { font-size: 11px; font-weight: 700; color: #854d0e; margin-bottom: 4px; }
     .tech-strip { padding: 6px 8px; margin-bottom: 6px; }
@@ -595,6 +604,21 @@
         <button type="button" class="sbtn" onclick="document.getElementById('galleryInput').click()">🖼️ Gallery</button>
         <button type="button" class="sbtn" onclick="openManualEntry()">✏️ Manual</button>
         <button type="button" class="sbtn sbtn-chip on" id="btnEnhanceToggle">✨ Enhance ON</button>
+      </div>
+      <div id="psmScanWrap" class="psm-scan-wrap hidden">
+        <div class="psm-part">
+          <span class="psm-part-name">1. White Bill (IOCL)</span>
+          <button type="button" class="sbtn sbtn-primary" id="btnScanWhite" onclick="startPsmPartScan('white', 'camera')">📷 Scan</button>
+          <button type="button" class="sbtn" id="btnGalleryWhite" onclick="startPsmPartScan('white', 'gallery')">🖼️ Gallery</button>
+          <span class="part-badge" id="whiteScanBadge">White</span>
+        </div>
+        <div class="psm-part yellow">
+          <span class="psm-part-name">2. Yellow Slip (PSM)</span>
+          <button type="button" class="sbtn sbtn-primary" id="btnScanYellow" onclick="startPsmPartScan('yellow', 'camera')">📷 Scan</button>
+          <button type="button" class="sbtn" id="btnGalleryYellow" onclick="startPsmPartScan('yellow', 'gallery')">🖼️ Gallery</button>
+          <span class="part-badge" id="yellowScanBadge">Yellow</span>
+        </div>
+        <div class="ocr-hint">Scan the White IOCL bill and the Yellow PSM slip one by one, in either order.</div>
       </div>
       <div class="scan-sub">
         <span id="scanCardTitle">1. Scan IOCL Thermal Bill</span>
@@ -898,7 +922,12 @@
       manualEntry: false,
       scanned: false,
       ioclVehicleNo: '',
-      customerFilterActive: false
+      customerFilterActive: false,
+      pendingScanPart: '',
+      activeScanPart: '',
+      psmParts: { white: false, yellow: false },
+      psmPartWarnings: { white: [], yellow: [] },
+      psmRawOcr: { white: '', yellow: '' }
     };
 
     window.addEventListener('DOMContentLoaded', function() {
@@ -932,7 +961,14 @@
       var isPsm = state.mode === 'psm';
       document.getElementById('pillOthers').className = 'pill ' + (isPsm ? 'soon' : 'active');
       document.getElementById('pillPsm').className = 'pill ' + (isPsm ? 'active' : (state.psmConfigured ? 'soon' : 'soon'));
-      document.getElementById('scanCardTitle').textContent = isPsm ? '1. Scan 2 Bills Side-by-Side (IOCL + Yellow PSM)' : '1. Scan IOCL Thermal Bill';
+      document.getElementById('scanCardTitle').textContent = isPsm ? 'Scan White IOCL Bill + Yellow PSM Slip (one by one)' : '1. Scan IOCL Thermal Bill';
+      var psmWrap = document.getElementById('psmScanWrap');
+      if (psmWrap) psmWrap.classList.toggle('hidden', !isPsm);
+      document.getElementById('btnScanCamera').classList.toggle('hidden', isPsm);
+      var galBtn = document.querySelector('#scanCard .scan-row .sbtn:nth-child(2)');
+      if (galBtn) galBtn.classList.toggle('hidden', isPsm);
+      var scanRow = document.querySelector('#scanCard .scan-row');
+      if (scanRow) scanRow.classList.toggle('psm-tools', isPsm);
       document.getElementById('psmFieldsWrap').classList.toggle('hidden', !isPsm);
       document.getElementById('customerFieldWrap').classList.toggle('hidden', isPsm);
       document.getElementById('billVehRow').classList.toggle('psm-veh', isPsm);
@@ -1050,8 +1086,22 @@
       b.className = 'sbtn sbtn-chip' + (scanImg.enhance ? ' on' : '');
     }
 
+    function currentPsmPart_() {
+      if (state.mode !== 'psm') return '';
+      var p = state.pendingScanPart || state.activeScanPart;
+      return (p === 'white' || p === 'yellow') ? p : '';
+    }
+
+    function startPsmPartScan(part, source) {
+      if (part !== 'white' && part !== 'yellow') return;
+      state.pendingScanPart = part;
+      if (source === 'gallery') document.getElementById('galleryInput').click();
+      else openLiveScanner();
+    }
+
     function handleImageFile(input) {
       if (!input.files || !input.files[0]) return;
+      state.activeScanPart = currentPsmPart_();
       var file = input.files[0];
       input.value = ''; // allow re-selecting same file
       showGlobalError('');
@@ -1114,15 +1164,18 @@
       previewStatus.innerHTML = '<span class="spinner"></span> ' + (scanImg.enhance ? 'Enhancing scan (auto-crop + crisp B&W)...' : 'Preparing original photo...');
 
       var out;
+      var part = currentPsmPart_();
+      if (part) state.activeScanPart = part;
+      var canvasMode = (state.mode === 'psm' && part === 'white') ? 'others' : state.mode;
       try {
-        out = buildScanCanvas(scanImg.sourceCanvas, scanImg.enhance, scanImg.manualCrop, state.mode);
+        out = buildScanCanvas(scanImg.sourceCanvas, scanImg.enhance, scanImg.manualCrop, canvasMode);
       } catch (e) {
         out = { canvas: scanImg.sourceCanvas, note: 'Enhancement skipped' };
       }
       var dataUrl = out.canvas.toDataURL('image/jpeg', 0.92);
       scanImg.lastUpload = dataUrl;
       previewImg.src = dataUrl;
-      previewStatus.innerHTML = '<span class="spinner"></span> Reading IOCL bill... (' + escapeHtml(out.note || '') + ')';
+      previewStatus.innerHTML = '<span class="spinner"></span> Reading ' + (part === 'yellow' ? 'Yellow PSM slip' : 'IOCL bill') + '... (' + escapeHtml(out.note || '') + ')';
       sendToOcr(dataUrl);
     }
 
@@ -1140,7 +1193,9 @@
           }
           previewStatus.textContent = '✓ Scanned via ' + res.engine + (scanImg.enhance ? ' · Enhanced B&W' : ' · Original');
           state.rawOcrText = res.rawTextPreview || '';
-          populateFormFromScan(res.parsed, res.duplicate);
+          var resPart = state.mode === 'psm' ? state.activeScanPart : '';
+          if (resPart === 'white' || resPart === 'yellow') mergePsmPartScan_(res.parsed || {}, res.duplicate, resPart, res.rawTextPreview || '');
+          else populateFormFromScan(res.parsed, res.duplicate);
         })
         .withFailureHandler(function(e) {
           scanImg.busy = false;
@@ -1473,6 +1528,132 @@
       });
     }
 
+    // ---- PSM ONE-BY-ONE MERGE (White IOCL bill + Yellow PSM slip, either order) ----
+    var PSM_WHITE_FIELDS_ = { dateInput: 'dateIso', billNoInput: 'billNo', qtyInput: 'quantity', rateInput: 'rate', timeInput: 'time', fccInput: 'fccId', fipInput: 'fipNo', nozzleInput: 'nozzleNo' };
+    var PSM_YELLOW_FIELDS_ = { receiptNoInput: 'receiptNo', slipNoInput: 'slipNo', passNoInput: 'passNo' };
+
+    function psmVal_(v) { return (v === null || v === undefined) ? '' : String(v); }
+
+    /**
+     * Pure merge: form = current form values, parsed = backend result for this part.
+     * Only the scanned part's fields are replaced; the other part's fields are kept.
+     * A field the new scan could not read keeps its previous value (never wipes good data with blank).
+     */
+    function mergePsmPart_(form, parsed, part) {
+      var out = {};
+      for (var k in form) out[k] = form[k];
+      parsed = parsed || {};
+      if (part === 'white') {
+        Object.keys(PSM_WHITE_FIELDS_).forEach(function(id) {
+          var v = psmVal_(parsed[PSM_WHITE_FIELDS_[id]]);
+          if (v !== '') out[id] = v;
+        });
+        if (parsed.amount !== '' && parsed.amount != null) out.amountInput = Number(parsed.amount).toFixed(2);
+        if (parsed.product) out.productInput = parsed.product;
+        var iv = parsed.ioclVehicleNo || (parsed.vehicleCrossCheck && parsed.vehicleCrossCheck.ioclVehicleNo) || '';
+        if (iv) out.ioclVehicleNo = iv;
+      } else if (part === 'yellow') {
+        Object.keys(PSM_YELLOW_FIELDS_).forEach(function(id) {
+          var v = psmVal_(parsed[PSM_YELLOW_FIELDS_[id]]);
+          if (v !== '') out[id] = v;
+        });
+        var yv = parsed.psmVehicleNo || parsed.vehicleNo || '';
+        if (yv) out.vehicleInput = yv;
+      }
+      return out;
+    }
+
+    function readPsmForm_() {
+      var f = { ioclVehicleNo: state.ioclVehicleNo || '' };
+      ['dateInput', 'billNoInput', 'qtyInput', 'rateInput', 'amountInput', 'timeInput', 'fccInput', 'fipInput', 'nozzleInput', 'productInput', 'receiptNoInput', 'slipNoInput', 'passNoInput', 'vehicleInput'].forEach(function(id) {
+        f[id] = document.getElementById(id).value;
+      });
+      return f;
+    }
+
+    function updatePsmPartBadges_() {
+      var w = document.getElementById('whiteScanBadge');
+      var y = document.getElementById('yellowScanBadge');
+      if (w) { w.textContent = state.psmParts.white ? 'White ✓' : 'White'; w.className = 'part-badge' + (state.psmParts.white ? ' done' : ''); }
+      if (y) { y.textContent = state.psmParts.yellow ? 'Yellow ✓' : 'Yellow'; y.className = 'part-badge' + (state.psmParts.yellow ? ' done' : ''); }
+    }
+
+    function clearPsmParts_() {
+      state.psmParts = { white: false, yellow: false };
+      state.psmPartWarnings = { white: [], yellow: [] };
+      state.psmRawOcr = { white: '', yellow: '' };
+      state.pendingScanPart = '';
+      state.activeScanPart = '';
+      updatePsmPartBadges_();
+    }
+
+    function mergePsmPartScan_(parsed, dup, part, rawText) {
+      var formWasHidden = document.getElementById('formCard').classList.contains('hidden');
+      var before = readPsmForm_();
+      if (formWasHidden && !state.psmParts.white && !state.psmParts.yellow) {
+        // fresh PSM entry
+        ['dateInput', 'billNoInput', 'qtyInput', 'rateInput', 'amountInput', 'timeInput', 'fccInput', 'fipInput', 'nozzleInput', 'productInput', 'receiptNoInput', 'slipNoInput', 'passNoInput', 'vehicleInput'].forEach(function(id) { before[id] = ''; });
+        before.ioclVehicleNo = '';
+      }
+      var merged = mergePsmPart_(before, parsed, part);
+      state.manualEntry = false;
+      state.scanned = true;
+      clearFieldHighlights();
+      document.getElementById('formCard').classList.remove('hidden');
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('customerInput').value = 'PSM';
+
+      ['dateInput', 'billNoInput', 'qtyInput', 'rateInput', 'amountInput', 'timeInput', 'fccInput', 'fipInput', 'nozzleInput', 'receiptNoInput', 'slipNoInput', 'passNoInput', 'vehicleInput'].forEach(function(id) {
+        document.getElementById(id).value = merged[id] || '';
+      });
+      if (merged.productInput) setProductSelect_(merged.productInput);
+      else if (part === 'white' && !document.getElementById('productInput').value) setProductSelect_('');
+      state.ioclVehicleNo = merged.ioclVehicleNo || '';
+      document.getElementById('remarksInput').value = document.getElementById('remarksInput').value || '';
+
+      state.psmParts[part] = true;
+      state.psmPartWarnings[part] = (parsed.warnings || []).slice();
+      state.psmRawOcr[part] = rawText || '';
+      state.rawOcrText = (state.psmRawOcr.white ? '===== WHITE BILL (IOCL) =====\n' + state.psmRawOcr.white + '\n' : '') +
+        (state.psmRawOcr.yellow ? '===== YELLOW SLIP (PSM) =====\n' + state.psmRawOcr.yellow : '');
+      document.getElementById('rawOcrText').textContent = state.rawOcrText || 'No raw OCR text returned for this scan.';
+      updatePsmPartBadges_();
+
+      if (part === 'white') {
+        state.parsedMeta = { atot: parsed.atot || '', vtot: parsed.vtot || '', printedAmount: merged.amountInput || '' };
+        renderRateQtyHints(parsed);
+        var hintEl = document.getElementById('printedAmountHint');
+        hintEl.textContent = merged.amountInput ? '✓ Amount read from bill' : 'Amount not read — type printed Amount';
+        hintEl.className = 'field-hint' + (merged.amountInput ? ' ok' : ' warn');
+      }
+      updateAmountHint();
+      updateVehicleMatchBadge();
+      updateTechSummary();
+
+      var warns = (state.psmPartWarnings.white || []).map(function(w) { return 'White bill: ' + w; })
+        .concat((state.psmPartWarnings.yellow || []).map(function(w) { return 'Yellow slip: ' + w; }));
+      var warnEl = document.getElementById('ocrWarnBanner');
+      if (warns.length) {
+        warnEl.innerHTML = '<div class="banner-title">⚠️ Please double-check:</div>' + warns.map(function(w) { return '• ' + escapeHtml(w); }).join('<br>');
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      // Duplicate check: on the White bill (has Bill No.); after Yellow, re-check merged form if Bill No. exists.
+      if (part === 'white' && dup && !dup.skipped) applyDuplicateResult(dup);
+      if (document.getElementById('billNoInput').value) {
+        if (part === 'yellow' || !dup || dup.skipped) scheduleDupCheck();
+      } else if (!state.psmParts.white) {
+        document.getElementById('dupBadge').textContent = 'Scan White Bill';
+        document.getElementById('dupBadge').className = 'status-dot';
+      }
+      if (!state.psmParts.white || !state.psmParts.yellow) {
+        showToast(part === 'white' ? 'White bill read. Now scan the Yellow PSM slip.' : 'Yellow slip read. Now scan the White IOCL bill.', 'ok');
+      }
+      document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     // ---- FORM POPULATION & MANUAL ENTRY ----
     function openManualEntry() {
       var today = new Date();
@@ -1497,6 +1678,7 @@
       state.manualEntry = true;
       state.scanned = false;
       state.ioclVehicleNo = '';
+      clearPsmParts_();
       updateVehicleMatchBadge();
       renderRateQtyHints({ product: 'HSD', rate: '', quantity: '' });
       document.getElementById('techDetails').open = true;
@@ -2114,6 +2296,8 @@
       document.getElementById('amountInput').value = '';
       state.ioclVehicleNo = '';
       updateVehicleMatchBadge();
+      clearPsmParts_();
+      ['receiptNoInput', 'slipNoInput', 'passNoInput', 'billNoInput'].forEach(function(id) { document.getElementById(id).value = ''; });
       document.getElementById('vehicleChips').innerHTML = '';
       document.getElementById('cropEditor').classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2309,7 +2493,7 @@
         ctx.fillStyle = '#fff';
         var ty = Math.min(H - 30, gy + gh + 24);
         if (state.mode === 'psm') {
-          ctx.fillText('Align IOCL bill (left) + yellow PSM slip (right)', W / 2, ty);
+          ctx.fillText(state.pendingScanPart === 'yellow' ? 'Align the YELLOW PSM slip inside frame' : (state.pendingScanPart === 'white' ? 'Align the WHITE IOCL bill inside frame' : 'Align bill inside frame'), W / 2, ty);
           ctx.fillText('detecting edges…', W / 2, ty + 20);
         } else {
           ctx.fillText('Align bill inside frame — detecting edges…', W / 2, ty);
@@ -2355,13 +2539,16 @@
         document.getElementById('previewBox').classList.remove('hidden');
         scanImg.manualCrop = null;
         scanImg.sourceCanvas = c;
+        state.activeScanPart = currentPsmPart_();
         processAndScan();
       }, 160);
     }
     function buildScanPayload_(dataUrl) {
       var payload = { imageBase64: dataUrl, mimeType: 'image/jpeg', mode: state.mode, pin: state.pin };
-      // PSM + Drive OCR: also send left (IOCL) and right (yellow slip) halves so Drive OCR reads each bill separately.
-      if (state.mode === 'psm' && state.ocrEngine !== 'gemini' && scanImg.sourceCanvas) {
+      var onePart = currentPsmPart_();
+      if (onePart) payload.scanPart = onePart;
+      // Legacy side-by-side PSM + Drive OCR: also send left/right halves (not used for one-by-one scans).
+      if (state.mode === 'psm' && !onePart && state.ocrEngine !== 'gemini' && scanImg.sourceCanvas) {
         try {
           var src = scanImg.sourceCanvas;
           if (scanImg.manualCrop) {
