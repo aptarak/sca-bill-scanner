@@ -1182,7 +1182,7 @@
     // ---- IMAGE CAPTURE + DRIVE-SCANNER-STYLE ENHANCEMENT ----
     var SCAN_MAX_DIM_ = 1200;      // GB-16: longest side of the uploaded scan (was 1800 x 2600)
     var SCAN_JPEG_QUALITY_ = 0.78;  // GB-16: upload JPEG quality (was 0.92)
-    var LOCK_HOLD_MS_ = 450;        // GB-16: steady green-lock time before auto capture (was ~560 ms = 5 matching frames at 140 ms)
+    var LOCK_HOLD_MS_ = 3000;       // steady green-lock time before auto capture (was 450 ms); resets if the lock is lost or the bill moves
     var scanImg = {
       sourceCanvas: null,   // downscaled original (color)
       manualCrop: null,     // {x0,y0,x1,y1} normalized 0..1 on sourceCanvas, set by crop editor
@@ -2671,7 +2671,7 @@
     }
 
     // ---- LIVE EDGE-LOCK SCANNER ----
-    var live = { stream: null, timer: null, autoLock: true, history: [], stable: 0, stableSince: 0, captured: false, work: null };
+    var live = { stream: null, timer: null, autoLock: true, history: [], stable: 0, stableSince: 0, lockBox: null, captured: false, work: null };
 
     function systemCameraFallback_() {
       closeLiveScanner();
@@ -2689,7 +2689,7 @@
           var v = document.getElementById('liveVideo');
           v.srcObject = stream;
           modal.classList.remove('hidden');
-          live.captured = false; live.history = []; live.stable = 0; live.stableSince = 0;
+          live.captured = false; live.history = []; live.stable = 0; live.stableSince = 0; live.lockBox = null;
           var pr = v.play && v.play();
           if (pr && pr.catch) pr.catch(function() {});
           startLiveLoop_();
@@ -2706,7 +2706,7 @@
 
     function toggleAutoLock() {
       live.autoLock = !live.autoLock;
-      live.stable = 0; live.stableSince = 0; live.history = [];
+      live.stable = 0; live.stableSince = 0; live.lockBox = null; live.history = [];
       document.getElementById('btnAutoLock').textContent = live.autoLock ? 'Auto-Lock ON' : 'Auto-Lock OFF';
     }
 
@@ -2723,6 +2723,10 @@
         if (Math.abs(b.x - ref.x) > tol || Math.abs(b.y - ref.y) > tol || Math.abs(b.w - ref.w) > tol || Math.abs(b.h - ref.h) > tol) return false;
       }
       return true;
+    }
+
+    function edgeBoxClose_(a, b, tol) {
+      return Math.abs(a.x - b.x) <= tol && Math.abs(a.y - b.y) <= tol && Math.abs(a.w - b.w) <= tol && Math.abs(a.h - b.h) <= tol;
     }
 
     function startLiveLoop_() {
@@ -2748,9 +2752,16 @@
       live.history.push(box);
       if (live.history.length > 6) live.history.shift();
       // GB-16: green lock once the detected edges stop moving (2 matching frames), then auto-capture
-      // after LOCK_HOLD_MS_ (450 ms) of steady lock, timed from the first locked frame.
+      // after LOCK_HOLD_MS_ (3000 ms) of steady lock, timed from the first locked frame.
+      // The lock is lost (timer resets) when edges disappear/move, or when the box drifts away from where the lock started.
       var stable = !!box && isEdgeBoxStable_(live.history, 0.025, 2);
-      if (stable) { live.stable++; if (!live.stableSince) live.stableSince = Date.now() - 140; } // count from the first of the 2 matching frames else { live.stable = 0; live.stableSince = 0; }
+      if (stable && live.lockBox && !edgeBoxClose_(box, live.lockBox, 0.04)) stable = false;
+      if (stable) {
+        live.stable++;
+        if (!live.stableSince) { live.stableSince = Date.now() - 140; live.lockBox = box; } // count from the first of the 2 matching frames
+      } else {
+        live.stable = 0; live.stableSince = 0; live.lockBox = null;
+      }
       drawLiveOverlay_(box, stable);
       if (stable && live.autoLock && live.stableSince && (Date.now() - live.stableSince) >= LOCK_HOLD_MS_) captureLiveFrame();
     }
