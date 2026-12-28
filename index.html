@@ -595,9 +595,182 @@
     .photo-host .preview-wrap { margin: 0 0 10px; }
     .photo-host .preview-tools { flex-wrap: wrap; }
     .amount-input { background: #eff6ff !important; border-color: #60a5fa !important; }
+
+    /* ===== GB-19: SCA Operations app shell (Home menu, Credit Bills view, Customer Bills) ===== */
+    .ops-bar { background: linear-gradient(135deg, var(--navy), var(--navy-dark)); color: #fff; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,0.12); padding: 8px 10px; }
+    .ops-bar-row { display: flex; align-items: center; gap: 8px; max-width: 540px; margin: 0 auto; }
+    .ops-icon-btn { flex: 0 0 auto; border: none; background: rgba(255,255,255,0.16); color: #fff; border-radius: 10px; height: 38px; min-width: 38px; padding: 0 10px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .ops-icon-btn:active { background: rgba(255,255,255,0.28); }
+    .ops-title-wrap { flex: 1 1 auto; min-width: 0; text-align: center; }
+    .ops-title { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ops-sub { font-size: 11px; opacity: 0.82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ops-lock { font-size: 12px; max-width: 118px; }
+    .ops-lock span.ops-op { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70px; }
+    body.ops-on-scan .topbar { top: 54px; }
+    .ops-screen { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .ops-hero { background: #fff; border: 1px solid #e6ebf2; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06); }
+    .ops-hero h1 { font-size: 18px; margin: 0 0 2px; color: var(--navy); }
+    .ops-hero p { margin: 0; font-size: 13px; color: var(--muted); }
+    .ops-group-title { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); margin: 14px 4px 8px; }
+    .ops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ops-tile { position: relative; text-align: left; border: 1px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 12px 12px 12px; min-height: 104px; cursor: pointer; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; gap: 6px; font: inherit; color: var(--text); }
+    .ops-tile:active { transform: scale(0.985); }
+    .ops-tile .ops-ico { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; background: #e8eefb; }
+    .ops-tile .ops-name { font-weight: 700; font-size: 14px; line-height: 1.25; }
+    .ops-tile .ops-desc { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+    .ops-tile.primary { border-color: #c7d6f5; background: linear-gradient(180deg, #ffffff, #f5f8ff); }
+    .ops-tile.soon { background: #f8fafc; border-style: dashed; cursor: default; }
+    .ops-tile.soon .ops-ico { background: #eef1f5; filter: grayscale(0.4); }
+    .ops-tile.soon .ops-name { color: #475569; }
+    .ops-soon-tag { position: absolute; top: 10px; right: 10px; font-size: 10px; font-weight: 700; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 2px 7px; }
+    .ops-filters { background: #fff; border: 1px solid #e6ebf2; border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; }
+    .ops-seg { display: flex; background: #eef2f7; border-radius: 10px; padding: 3px; gap: 3px; margin-bottom: 8px; }
+    .ops-seg button { flex: 1; border: none; background: transparent; border-radius: 8px; padding: 7px 6px; font: inherit; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
+    .ops-seg button.active { background: #fff; color: var(--navy); box-shadow: 0 1px 2px rgba(15,23,42,0.12); }
+    .ops-row { display: flex; gap: 8px; align-items: center; }
+    .ops-row + .ops-row { margin-top: 8px; }
+    .ops-select, .ops-search { font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: #fff; color: var(--text); min-width: 0; height: 40px; }
+    .ops-select { flex: 0 0 44%; }
+    .ops-search { flex: 1 1 auto; width: 100%; }
+    .ops-refresh { flex: 0 0 auto; height: 40px; width: 42px; border: 1px solid var(--border); background: #fff; border-radius: 10px; font-size: 17px; cursor: pointer; }
+    .ops-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .ops-stat { background: #fff; border: 1px solid #e6ebf2; border-radius: 12px; padding: 8px 6px; text-align: center; min-width: 0; }
+    .ops-stat .v { font-weight: 700; font-size: 15px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ops-stat .k { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .ops-stat.amt .v { color: #0f5132; }
+    .bill-item { background: #fff; border: 1px solid #e6ebf2; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .bill-item.psm { border-left: 4px solid #eab308; }
+    .bill-item.cust { border-left: 4px solid var(--navy); }
+    .bi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bi-date { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .bi-badges { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .bi-badge { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    .bi-badge.src-psm { background: #fef9c3; color: #854d0e; }
+    .bi-badge.src-cust { background: #e8eefb; color: var(--navy); }
+    .bi-badge.synced { background: var(--green-bg); color: var(--green); }
+    .bi-badge.pending { background: var(--amber-bg); color: var(--amber); }
+    .bi-mid { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 4px; }
+    .bi-cust { font-weight: 700; font-size: 14.5px; min-width: 0; overflow-wrap: anywhere; }
+    .bi-amt { font-weight: 700; font-size: 15px; color: #0f5132; white-space: nowrap; }
+    .bi-meta { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 4px; font-size: 12.5px; color: #334155; }
+    .bi-meta span b { font-weight: 600; color: var(--muted); margin-right: 3px; }
+    .bi-psm { margin-top: 5px; padding-top: 5px; border-top: 1px dashed #e6ebf2; font-size: 12px; color: #475569; display: flex; flex-wrap: wrap; gap: 3px 12px; }
+    .bi-psm b { font-weight: 600; color: var(--muted); margin-right: 3px; }
+    .ops-empty { text-align: center; color: var(--muted); font-size: 13.5px; padding: 22px 10px; background: #fff; border: 1px dashed #d8dee9; border-radius: 12px; }
+    .ops-note { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 10px; }
+    .ops-banner { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
+    .ops-banner.update { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+    .ops-banner.warn { background: var(--amber-bg); border: 1px solid #fcd34d; color: var(--amber); }
+    .ops-banner.err { background: var(--red-bg); border: 1px solid #fca5a5; color: var(--red); }
+    .ops-banner .t { font-weight: 700; margin-bottom: 2px; }
+    .cust-list { background: #fff; border: 1px solid #e6ebf2; border-radius: var(--radius); overflow: hidden; }
+    .cust-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: none; border-bottom: 1px solid #eef2f7; background: #fff; font: inherit; text-align: left; cursor: pointer; color: var(--text); }
+    .cust-row:last-child { border-bottom: none; }
+    .cust-row:active { background: #f1f5fb; }
+    .cust-avatar { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: #e8eefb; color: var(--navy); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+    .cust-row.psm .cust-avatar { background: #fef9c3; color: #854d0e; }
+    .cust-main { flex: 1 1 auto; min-width: 0; }
+    .cust-name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+    .cust-sub { font-size: 12px; color: var(--muted); }
+    .cust-amt { flex: 0 0 auto; font-weight: 700; font-size: 14px; color: #0f5132; white-space: nowrap; }
+    .cust-chev { flex: 0 0 auto; color: #94a3b8; font-size: 18px; }
+    .cust-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 8px; flex-wrap: wrap; }
+    .cust-head h2 { flex: 1 1 auto; }
+    .cust-head h2 { font-size: 16px; margin: 0; color: var(--navy); overflow-wrap: anywhere; }
+    .ops-link-btn { border: 1px solid #c7d6f5; background: #fff; color: var(--navy); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .ops-select.wide { flex: 1 1 auto; }
+    @media (max-width: 340px) { .ops-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+  <!-- GB-19: SCA Operations app bar + menu screens -->
+  <div id="opsBar" class="ops-bar hidden">
+    <div class="ops-bar-row">
+      <button type="button" class="ops-icon-btn" id="opsHomeBtn" onclick="opsGoHome()" aria-label="Home menu">☰ <span>Menu</span></button>
+      <div class="ops-title-wrap">
+        <div class="ops-title" id="opsTitle">SCA Operations</div>
+        <div class="ops-sub" id="opsSub">Home</div>
+      </div>
+      <button type="button" class="ops-icon-btn ops-lock" id="opsLockBtn" onclick="opsLock()" title="Lock / change operator"><span aria-hidden="true">👤</span><span class="ops-op" id="opsOperator">Operator</span></button>
+    </div>
+  </div>
+
+  <div id="homeScreen" class="ops-screen hidden">
+    <div class="ops-hero">
+      <h1>SCA Operations</h1>
+      <p id="homeGreeting">Choose what you want to do.</p>
+    </div>
+
+    <div class="ops-group-title">Credit Bills</div>
+    <div class="ops-grid">
+      <button type="button" class="ops-tile primary" onclick="opsShowScreen('scan')">
+        <span class="ops-ico">📷</span>
+        <span class="ops-name">Scan Credit Bill</span>
+        <span class="ops-desc">Customer &amp; PSM (2 Bills) scanner</span>
+      </button>
+      <button type="button" class="ops-tile primary" onclick="opsShowScreen('credit')">
+        <span class="ops-ico">🧾</span>
+        <span class="ops-name">Credit Bills View</span>
+        <span class="ops-desc">All Customer &amp; PSM bills, month-wise</span>
+      </button>
+      <button type="button" class="ops-tile primary" onclick="opsShowScreen('customer')">
+        <span class="ops-ico">👥</span>
+        <span class="ops-name">Customer Bills</span>
+        <span class="ops-desc">Totals &amp; bills for each customer</span>
+      </button>
+    </div>
+
+    <div class="ops-group-title">Daily Operations</div>
+    <div class="ops-grid">
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">⛽</span><span class="ops-name">Daily Sales &amp; Shifts</span><span class="ops-desc">Shift readings &amp; collections</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">🛢️</span><span class="ops-name">Oil Sales &amp; Stock</span><span class="ops-desc">Oil sales and stock balance</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">💸</span><span class="ops-name">Expenses</span><span class="ops-desc">Daily pump expenses</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">🧮</span><span class="ops-name">Daily Settlement</span><span class="ops-desc">Cash, Paytm &amp; fleet card</span></div>
+    </div>
+
+    <div class="ops-group-title">Owner / Accounts</div>
+    <div class="ops-grid">
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">📄</span><span class="ops-name">Billing &amp; PDF Share</span><span class="ops-desc">Prepare, finalise &amp; share bills</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">🚛</span><span class="ops-name">Indent</span><span class="ops-desc">Fuel loads &amp; indent details</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">📅</span><span class="ops-name">Sales - Monthly</span><span class="ops-desc">Month-wise sales summary</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">📊</span><span class="ops-name">Month-to-Date Reconciliation</span><span class="ops-desc">Sales, expenses &amp; shortage</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">🏦</span><span class="ops-name">Bank Statements</span><span class="ops-desc">Bank statement records</span></div>
+      <div class="ops-tile soon" aria-disabled="true"><span class="ops-soon-tag">Coming soon</span><span class="ops-ico">📚</span><span class="ops-name">Auditor / Tally Export</span><span class="ops-desc">Auditor &amp; Tally-friendly export</span></div>
+    </div>
+  </div>
+
+  <div id="creditBillsScreen" class="ops-screen hidden">
+    <div id="creditBillsBanner"></div>
+    <div class="ops-filters">
+      <div class="ops-seg" id="creditSourceSeg" role="tablist">
+        <button type="button" data-src="all" class="active" onclick="opsSetSource('all')">All</button>
+        <button type="button" data-src="customer" onclick="opsSetSource('customer')">Customer</button>
+        <button type="button" data-src="psm" onclick="opsSetSource('psm')">PSM</button>
+      </div>
+      <div class="ops-row">
+        <select class="ops-select" id="creditMonthSelect" onchange="opsSetMonth(this.value)" aria-label="Month"></select>
+        <input class="ops-search" id="creditSearch" type="search" placeholder="Search" oninput="opsSetSearch(this.value)" aria-label="Search bills">
+        <button type="button" class="ops-refresh" onclick="opsReloadBills()" title="Refresh" aria-label="Refresh">⟳</button>
+      </div>
+    </div>
+    <div class="ops-summary" id="creditSummary"></div>
+    <div id="creditBillsList"></div>
+  </div>
+
+  <div id="customerBillsScreen" class="ops-screen hidden">
+    <div id="customerBillsBanner"></div>
+    <div class="ops-filters">
+      <div class="ops-row">
+        <select class="ops-select wide" id="customerMonthSelect" onchange="opsSetMonth(this.value)" aria-label="Month"></select>
+        <button type="button" class="ops-refresh" onclick="opsReloadBills()" title="Refresh" aria-label="Refresh">⟳</button>
+      </div>
+      <div class="ops-row">
+        <select class="ops-select wide" id="customerPickSelect" onchange="opsPickCustomer(this.value)" aria-label="Customer"></select>
+      </div>
+    </div>
+    <div id="customerBillsBody"></div>
+  </div>
+
   <div class="topbar">
     <div class="topbar-row">
       <div class="brand-wrap">
@@ -1087,6 +1260,7 @@
       serverRun_()
         .withSuccessHandler(function(res) {
           if (res && res.needsPin) {
+            opsOnConfig_(res);
             document.getElementById('pinCard').classList.remove('hidden');
             document.getElementById('scanCard').classList.add('hidden');
             document.getElementById('formCard').classList.add('hidden');
@@ -1099,6 +1273,7 @@
             return;
           }
           document.getElementById('pinCard').classList.add('hidden');
+          opsOnConfig_(res);
           if (!res || !res.ok) {
             showGlobalError((res && res.error) || 'Failed to load sheet options.');
             return;
@@ -3029,5 +3204,326 @@
         <button type="button" class="live-sec" onclick="useSystemCamera()">System Camera</button>
       </div>
     </div>
+  <script>
+    // ===== GB-19: SCA Operations app shell (Home menu, Credit Bills view, Customer Bills) =====
+    var ops = {
+      unlocked: false,
+      screen: 'home',
+      bills: null,          // last listCreditBills result (month = 'all', source = 'all')
+      loading: false,
+      error: null,          // { kind: 'update' | 'error', message }
+      month: null,          // 'YYYY-MM' or 'all'
+      source: 'all',
+      search: '',
+      customer: '',         // '' = all customers summary
+      loadedPin: null
+    };
+    var OPS_TITLES_ = { home: 'SCA Operations', scan: 'Scan Credit Bill', credit: 'Credit Bills View', customer: 'Customer Bills' };
+    var OPS_UPDATE_MSG_ = 'The Apps Script backend needs the latest Code.gs update before bills can be shown. Scan Credit Bill keeps working as usual.';
+
+    function opsEsc_(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function opsInr_(n, dp) {
+      var v = Number(n) || 0;
+      try { return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp }); }
+      catch (e) { return '₹' + v.toFixed(dp == null ? 2 : dp); }
+    }
+    function opsLitres_(n) {
+      var v = Number(n) || 0;
+      try { return v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' L'; }
+      catch (e) { return v.toFixed(2) + ' L'; }
+    }
+    function opsNum_(n, dp) {
+      if (n == null || n === '') return '—';
+      var v = Number(n);
+      if (isNaN(v)) return opsEsc_(n);
+      return v.toFixed(dp);
+    }
+    function opsMonthLabel_(ym) {
+      if (!ym || ym === 'all') return 'All months';
+      var m = String(ym).match(/^(\d{4})-(\d{2})$/);
+      if (!m) return ym;
+      var names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return names[parseInt(m[2], 10) - 1] + ' ' + m[1];
+    }
+    function opsLocalMonth_() {
+      var d = new Date(Date.now() + 330 * 60000);
+      return d.getUTCFullYear() + '-' + pad2Ops_(d.getUTCMonth() + 1);
+    }
+    function pad2Ops_(n) { return n < 10 ? '0' + n : String(n); }
+
+    function opsSetVisible_(id, show) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !show);
+    }
+
+    function opsApplyLayout_() {
+      var pinVisible = !document.getElementById('pinCard').classList.contains('hidden');
+      var unlocked = ops.unlocked && !pinVisible;
+      opsSetVisible_('opsBar', unlocked);
+      document.body.classList.toggle('ops-on-scan', unlocked && ops.screen === 'scan');
+      opsSetVisible_('homeScreen', unlocked && ops.screen === 'home');
+      opsSetVisible_('creditBillsScreen', unlocked && ops.screen === 'credit');
+      opsSetVisible_('customerBillsScreen', unlocked && ops.screen === 'customer');
+      var scanVisible = !unlocked || ops.screen === 'scan';
+      var topbar = document.querySelector('.topbar');
+      var container = document.querySelector('.container');
+      if (topbar) topbar.classList.toggle('hidden', !scanVisible);
+      if (container) container.classList.toggle('hidden', !scanVisible);
+      if (unlocked) {
+        document.getElementById('opsTitle').textContent = OPS_TITLES_[ops.screen] || 'SCA Operations';
+        document.getElementById('opsSub').textContent = ops.screen === 'home' ? 'Home' : 'SCA Operations';
+        var op = (state.operatorName || '').trim();
+        document.getElementById('opsOperator').textContent = op || 'Lock';
+        document.getElementById('homeGreeting').textContent = op ? ('Hello ' + op + ' — choose what you want to do.') : 'Choose what you want to do.';
+        var hb = document.getElementById('opsHomeBtn');
+        hb.style.visibility = ops.screen === 'home' ? 'hidden' : 'visible';
+      }
+    }
+
+    function opsShowScreen(name) {
+      if (!OPS_TITLES_[name]) name = 'home';
+      ops.screen = name;
+      opsApplyLayout_();
+      try { window.scrollTo(0, 0); } catch (e) {}
+      if (name === 'credit' || name === 'customer') opsEnsureBills_(false);
+    }
+    function opsGoHome() { opsShowScreen('home'); }
+
+    function opsLock() {
+      showConfirmSheet('Lock the app on this phone? You will need to enter the PIN again.', function() {
+        try { localStorage.removeItem('sc_scanner_pin'); } catch (e) {}
+        state.pin = '';
+        ops.unlocked = false;
+        ops.bills = null;
+        ops.loadedPin = null;
+        ops.screen = 'home';
+        document.getElementById('pinInput').value = '';
+        loadOptions();
+      });
+    }
+
+    /** Called from loadOptions() after every config response. */
+    function opsOnConfig_(res) {
+      if (res && res.needsPin) {
+        ops.unlocked = false;
+        ops.screen = 'home';
+      } else if (res && res.ok) {
+        if (!ops.unlocked) {
+          ops.unlocked = true;
+          // Deep link ?mode=psm opens the scanner directly (old shortcut behaviour).
+          ops.screen = (INITIAL_MODE === 'psm') ? 'scan' : 'home';
+        }
+        if (ops.loadedPin !== null && ops.loadedPin !== state.pin) ops.bills = null;
+        ops.loadedPin = state.pin;
+      }
+      opsApplyLayout_();
+    }
+
+    function opsEnsureBills_(force) {
+      if (ops.loading) return;
+      if (ops.bills && !force) { opsRenderViews_(); return; }
+      ops.loading = true;
+      ops.error = null;
+      opsRenderViews_();
+      callServer_('listCreditBills', [{ month: 'all', source: 'all', limit: 5000 }]).then(function(res) {
+        ops.loading = false;
+        if (res && res.needsPin) {
+          ops.unlocked = false;
+          ops.bills = null;
+          loadOptions();
+          return;
+        }
+        if (!res || !res.ok) {
+          ops.error = { kind: 'error', message: (res && res.error) || 'Could not load credit bills.' };
+        } else {
+          ops.bills = res;
+          if (!ops.month) {
+            var cur = res.currentMonth || opsLocalMonth_();
+            ops.month = cur;
+          }
+        }
+        opsRenderViews_();
+      }, function(err) {
+        ops.loading = false;
+        var msg = (err && err.message) ? err.message : String(err);
+        ops.error = /unknown or unsupported action/i.test(msg) ? { kind: 'update', message: OPS_UPDATE_MSG_ } : { kind: 'error', message: msg };
+        opsRenderViews_();
+      });
+    }
+    function opsReloadBills() { opsEnsureBills_(true); }
+
+    function opsBannerHtml_() {
+      var h = '';
+      if (ops.error) {
+        if (ops.error.kind === 'update') {
+          h += '<div class="ops-banner update" role="alert"><div class="t">Backend update needed</div>' + opsEsc_(ops.error.message) + '</div>';
+        } else {
+          h += '<div class="ops-banner err" role="alert"><div class="t">Could not load bills</div>' + opsEsc_(ops.error.message) + '</div>';
+        }
+      }
+      if (ops.bills && ops.bills.warnings && ops.bills.warnings.length) {
+        h += '<div class="ops-banner warn">' + ops.bills.warnings.map(opsEsc_).join('<br>') + '</div>';
+      }
+      return h;
+    }
+
+    function opsMonthOptionsHtml_() {
+      var months = (ops.bills && ops.bills.months) ? ops.bills.months.slice() : [];
+      var cur = (ops.bills && ops.bills.currentMonth) || opsLocalMonth_();
+      if (months.indexOf(cur) < 0) months.unshift(cur);
+      if (ops.month && ops.month !== 'all' && months.indexOf(ops.month) < 0) months.push(ops.month);
+      var h = months.map(function(m) {
+        return '<option value="' + opsEsc_(m) + '"' + (ops.month === m ? ' selected' : '') + '>' + opsEsc_(opsMonthLabel_(m)) + '</option>';
+      }).join('');
+      h += '<option value="all"' + (ops.month === 'all' ? ' selected' : '') + '>All months</option>';
+      return h;
+    }
+
+    function opsSetMonth(v) { ops.month = v || 'all'; opsRenderViews_(); }
+    function opsSetSource(v) {
+      ops.source = (v === 'customer' || v === 'psm') ? v : 'all';
+      var btns = document.querySelectorAll('#creditSourceSeg button');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-src') === ops.source);
+      opsRenderViews_();
+    }
+    function opsSetSearch(v) { ops.search = String(v || ''); opsRenderCreditList_(); }
+    function opsPickCustomer(v) { ops.customer = String(v || ''); opsRenderCustomerBody_(); }
+
+    function opsMonthBills_() {
+      var all = (ops.bills && ops.bills.bills) || [];
+      return all.filter(function(b) { return ops.month === 'all' || !ops.month || b.month === ops.month; });
+    }
+
+    function opsBillCardHtml_(b, hideCustomer) {
+      var isPsm = b.source === 'psm';
+      var h = '<div class="bill-item ' + (isPsm ? 'psm' : 'cust') + '">';
+      h += '<div class="bi-top"><span class="bi-date">' + opsEsc_(b.dateDisplay || b.date || '—') + '</span><span class="bi-badges">';
+      if (!hideCustomer || isPsm) h += '<span class="bi-badge ' + (isPsm ? 'src-psm' : 'src-cust') + '">' + (isPsm ? 'PSM' : 'Customer') + '</span>';
+      h += '<span class="bi-badge ' + (b.synced ? 'synced' : 'pending') + '" title="' + opsEsc_(b.syncText || '') + '">' + (b.synced ? '✓ Synced' : 'Pending') + '</span>';
+      h += '</span></div>';
+      h += '<div class="bi-mid"><span class="bi-cust">' + opsEsc_(isPsm ? 'PSM' : (b.customer || '—')) + '</span><span class="bi-amt">' + opsInr_(b.amount) + '</span></div>';
+      h += '<div class="bi-meta">';
+      h += '<span><b>Bill</b>' + opsEsc_(b.shortBillNo || b.billNo || '—') + '</span>';
+      h += '<span><b>Veh</b>' + opsEsc_(b.vehicleNo || '—') + '</span>';
+      h += '<span><b>' + opsEsc_(b.productLabel || b.product || '') + '</b></span>';
+      h += '<span><b>Qty</b>' + opsNum_(b.quantity, 2) + ' L</span>';
+      h += '<span><b>Rate</b>' + (b.rate == null ? '—' : opsInr_(b.rate)) + '</span>';
+      h += '</div>';
+      if (isPsm) {
+        h += '<div class="bi-psm"><span><b>Slip</b>' + opsEsc_(b.slipNo || '—') + '</span><span><b>Pass</b>' + opsEsc_(b.passNo || '—') + '</span><span><b>Receipt</b>' + opsEsc_(b.receiptNo || '—') + '</span></div>';
+      }
+      h += '</div>';
+      return h;
+    }
+
+    function opsSummaryHtml_(list) {
+      var qty = 0, amt = 0;
+      list.forEach(function(b) { qty += Number(b.quantity) || 0; amt += Number(b.amount) || 0; });
+      return '<div class="ops-stat"><div class="v">' + list.length + '</div><div class="k">Bills</div></div>' +
+        '<div class="ops-stat"><div class="v">' + opsLitres_(qty) + '</div><div class="k">Total litres</div></div>' +
+        '<div class="ops-stat amt"><div class="v">' + opsInr_(amt) + '</div><div class="k">Total amount</div></div>';
+    }
+
+    function opsRenderViews_() {
+      opsRenderCredit_();
+      opsRenderCustomer_();
+    }
+
+    function opsRenderCredit_() {
+      var banner = document.getElementById('creditBillsBanner');
+      if (!banner) return;
+      banner.innerHTML = opsBannerHtml_();
+      var ms = document.getElementById('creditMonthSelect');
+      ms.innerHTML = opsMonthOptionsHtml_();
+      opsRenderCreditList_();
+    }
+
+    function opsRenderCreditList_() {
+      var listEl = document.getElementById('creditBillsList');
+      var sumEl = document.getElementById('creditSummary');
+      if (!listEl) return;
+      if (ops.loading && !ops.bills) { sumEl.innerHTML = ''; listEl.innerHTML = '<div class="ops-empty">Loading credit bills…</div>'; return; }
+      if (!ops.bills) { sumEl.innerHTML = ''; listEl.innerHTML = ops.error ? '' : '<div class="ops-empty">No data loaded.</div>'; return; }
+      var list = opsMonthBills_().filter(function(b) { return ops.source === 'all' || b.source === ops.source; });
+      var q = ops.search.trim().toLowerCase();
+      if (q) {
+        var qShort = q.replace(/\s+/g, '');
+        list = list.filter(function(b) {
+          var hay = [b.billNo, b.shortBillNo, b.vehicleNo, b.customer, b.slipNo, b.passNo, b.receiptNo, b.dateDisplay].join(' ').toLowerCase();
+          return hay.indexOf(q) >= 0 || hay.replace(/\s+/g, '').indexOf(qShort) >= 0;
+        });
+      }
+      sumEl.innerHTML = opsSummaryHtml_(list);
+      if (!list.length) {
+        listEl.innerHTML = '<div class="ops-empty">No credit bills found for ' + opsEsc_(opsMonthLabel_(ops.month)) + (q ? ' matching “' + opsEsc_(ops.search.trim()) + '”' : '') + '.</div>';
+        return;
+      }
+      var max = 400;
+      var html = list.slice(0, max).map(function(b) { return opsBillCardHtml_(b, false); }).join('');
+      if (list.length > max) html += '<div class="ops-note">Showing first ' + max + ' of ' + list.length + ' bills. Pick a month or search to narrow down.</div>';
+      listEl.innerHTML = html;
+    }
+
+    function opsCustomerKey_(b) { return b.source === 'psm' ? 'PSM' : (b.customer || '(No customer)'); }
+
+    function opsRenderCustomer_() {
+      var banner = document.getElementById('customerBillsBanner');
+      if (!banner) return;
+      banner.innerHTML = opsBannerHtml_();
+      document.getElementById('customerMonthSelect').innerHTML = opsMonthOptionsHtml_();
+      opsRenderCustomerBody_();
+    }
+
+    function opsRenderCustomerBody_() {
+      var body = document.getElementById('customerBillsBody');
+      var pick = document.getElementById('customerPickSelect');
+      if (!body) return;
+      if (ops.loading && !ops.bills) { pick.innerHTML = '<option>Loading…</option>'; body.innerHTML = '<div class="ops-empty">Loading customer bills…</div>'; return; }
+      if (!ops.bills) { pick.innerHTML = '<option value="">All Customers Summary</option>'; body.innerHTML = ops.error ? '' : '<div class="ops-empty">No data loaded.</div>'; return; }
+      var list = opsMonthBills_();
+      var groups = {};
+      list.forEach(function(b) {
+        var k = opsCustomerKey_(b);
+        if (!groups[k]) groups[k] = { name: k, bills: [], qty: 0, amt: 0, psm: b.source === 'psm' };
+        groups[k].bills.push(b);
+        groups[k].qty += Number(b.quantity) || 0;
+        groups[k].amt += Number(b.amount) || 0;
+      });
+      var names = Object.keys(groups).sort(function(a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+      if (ops.customer && names.indexOf(ops.customer) < 0) names.push(ops.customer), names.sort(function(a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+      pick.innerHTML = '<option value="">All Customers Summary</option>' + names.map(function(n) {
+        return '<option value="' + opsEsc_(n) + '"' + (ops.customer === n ? ' selected' : '') + '>' + opsEsc_(n) + '</option>';
+      }).join('');
+
+      if (!ops.customer) {
+        var h = '<div class="cust-head"><h2>All Customers · ' + opsEsc_(opsMonthLabel_(ops.month)) + '</h2></div>';
+        h += '<div class="ops-summary">' + opsSummaryHtml_(list) + '</div>';
+        if (!names.length) { body.innerHTML = h + '<div class="ops-empty">No credit bills in ' + opsEsc_(opsMonthLabel_(ops.month)) + '.</div>'; return; }
+        h += '<div class="cust-list">' + names.map(function(n) {
+          var g = groups[n] || { bills: [], qty: 0, amt: 0, psm: n === 'PSM' };
+          var initial = n === 'PSM' ? 'PSM' : n.charAt(0).toUpperCase();
+          return '<button type="button" class="cust-row' + (g.psm ? ' psm' : '') + '" data-cust="' + opsEsc_(n) + '" onclick="opsPickCustomer(this.getAttribute(\'data-cust\'))">' +
+            '<span class="cust-avatar"' + (n === 'PSM' ? ' style="font-size:10px;"' : '') + '>' + opsEsc_(initial) + '</span>' +
+            '<span class="cust-main"><span class="cust-name">' + opsEsc_(n) + '</span><br><span class="cust-sub">' + g.bills.length + ' bill' + (g.bills.length === 1 ? '' : 's') + ' · ' + opsLitres_(g.qty) + '</span></span>' +
+            '<span class="cust-amt">' + opsInr_(g.amt) + '</span><span class="cust-chev">›</span></button>';
+        }).join('') + '</div>';
+        h += '<div class="ops-note">Tap a customer to see their bills.</div>';
+        body.innerHTML = h;
+        return;
+      }
+
+      var g2 = groups[ops.customer] || { name: ops.customer, bills: [], qty: 0, amt: 0 };
+      var d = '<div class="cust-head"><h2>' + opsEsc_(ops.customer) + ' · ' + opsEsc_(opsMonthLabel_(ops.month)) + '</h2>' +
+        '<button type="button" class="ops-link-btn" onclick="opsPickCustomer(\'\')">‹ All Customers Summary</button></div>';
+      d += '<div class="ops-summary">' + opsSummaryHtml_(g2.bills) + '</div>';
+      if (!g2.bills.length) d += '<div class="ops-empty">No bills for ' + opsEsc_(ops.customer) + ' in ' + opsEsc_(opsMonthLabel_(ops.month)) + '.</div>';
+      else d += g2.bills.map(function(b) { return opsBillCardHtml_(b, true); }).join('');
+      body.innerHTML = d;
+    }
+  </script>
 </body>
 </html>
