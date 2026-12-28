@@ -680,6 +680,91 @@
     .ops-link-btn { border: 1px solid #c7d6f5; background: #fff; color: var(--navy); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .ops-select.wide { flex: 1 1 auto; }
     @media (max-width: 340px) { .ops-grid { grid-template-columns: 1fr; } }
+
+    /* ===== GB-19b: full-viewport layout on tablet / desktop ===== */
+    .cust-desktop-only { display: none; }
+    @media (min-width: 960px) { .cust-desktop-only { display: block; } .cust-mobile-only { display: none; } }
+    .cust-all-row { display: none; }
+    @media (min-width: 960px) { .cust-all-row { display: flex; } }
+    @media (min-width: 768px) {
+      .container, .ops-screen { max-width: none; padding: 18px 28px 28px; }
+      .ops-bar { padding: 8px 28px; }
+      .ops-bar-row { max-width: none; }
+      .topbar { padding-left: 28px; padding-right: 28px; }
+      .ops-lock { max-width: 220px; }
+      .ops-lock span.ops-op { max-width: 160px; }
+      .subbrand { max-width: none; }
+
+      /* PIN screen: full-width top bar, neat centered card */
+      #pinCard, #psmNoticeCard { max-width: 440px; margin: 40px auto 12px; }
+
+      /* Home menu */
+      .ops-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+      .ops-tile { min-height: 118px; padding: 16px; }
+      .ops-tile .ops-name { font-size: 15px; }
+      .ops-hero { padding: 18px 22px; }
+      .ops-hero h1 { font-size: 22px; }
+
+      /* Credit Bills View: filters in one wide bar */
+      #creditBillsScreen .ops-filters { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+      #creditBillsScreen .ops-seg { flex: 0 0 320px; margin-bottom: 0; }
+      #creditBillsScreen .ops-filters .ops-row { flex: 1 1 auto; margin-top: 0; }
+      #creditBillsScreen .ops-select { flex: 0 0 200px; }
+      .ops-summary { gap: 12px; margin-bottom: 14px; }
+      .ops-stat { padding: 12px 10px; }
+      .ops-stat .v { font-size: 20px; }
+      .ops-stat .k { font-size: 12px; }
+      #creditBillsList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+      #creditBillsList .bill-item { margin-bottom: 0; }
+      #creditBillsList .ops-empty, #creditBillsList .ops-note { grid-column: 1 / -1; }
+
+      /* Customer Bills */
+      #customerBillsScreen .ops-filters { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+      #customerBillsScreen .ops-filters .ops-row { flex: 1 1 0; margin-top: 0; }
+      #customerBillsScreen .ops-select { flex: 1 1 auto; }
+      .cust-summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; background: transparent; border: none; overflow: visible; }
+      .cust-summary-grid .cust-row { border: 1px solid #e6ebf2; border-radius: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+      .cust-bills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+      .cust-bills-grid .bill-item { margin-bottom: 0; }
+
+      /* Scan Credit Bill: customer mode uses a wider, centered form */
+      .bill-card { padding: 16px; }
+    }
+
+    @media (min-width: 960px) {
+      /* Customer Bills: list on the left, selected customer (or overview) on the right */
+      .cust-split { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+      .cust-split-left { position: sticky; top: 70px; max-height: calc(100vh - 90px); overflow: auto; }
+      .cust-split-left .cust-list { background: #fff; border: 1px solid #e6ebf2; border-radius: var(--radius); overflow: hidden; }
+      .cust-row.selected { background: #eef3fd; box-shadow: inset 3px 0 0 var(--navy); }
+      .cust-row.selected.psm { box-shadow: inset 3px 0 0 #eab308; }
+      .cust-split .cust-back { display: none; }
+      #customerBillsScreen .cust-pick-row { display: none; }
+      .cust-bills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      /* PSM scanner: Yellow PSM Slip left, White IOCL Bill right */
+      body.ops-mode-psm .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 18px; align-items: start; }
+      body.ops-mode-psm .container > * { grid-column: 1 / -1; min-width: 0; }
+      body.ops-mode-psm .container > #scanCard:not(.hidden) { display: contents; }
+      body.ops-mode-psm #yellowCard:not(.hidden) { grid-column: 1; }
+      body.ops-mode-psm #formCard:not(.hidden) { grid-column: 2; grid-row: span 6; }
+      body.ops-mode-psm #psmHintStrip, body.ops-mode-psm #ocrEngineHint { grid-column: 1 / -1; }
+    }
+
+    @media (min-width: 1024px) {
+      .container, .ops-screen { padding-left: 32px; padding-right: 32px; }
+      .ops-bar { padding-left: 32px; padding-right: 32px; }
+      .topbar { padding-left: 32px; padding-right: 32px; }
+    }
+
+    @media (min-width: 1200px) {
+      #creditBillsList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cust-bills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1500px) {
+      #creditBillsList { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .cust-bills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -764,7 +849,7 @@
         <select class="ops-select wide" id="customerMonthSelect" onchange="opsSetMonth(this.value)" aria-label="Month"></select>
         <button type="button" class="ops-refresh" onclick="opsReloadBills()" title="Refresh" aria-label="Refresh">⟳</button>
       </div>
-      <div class="ops-row">
+      <div class="ops-row cust-pick-row">
         <select class="ops-select wide" id="customerPickSelect" onchange="opsPickCustomer(this.value)" aria-label="Customer"></select>
       </div>
     </div>
@@ -1241,6 +1326,7 @@
 
     function updateModeUi() {
       var isPsm = state.mode === 'psm';
+      document.body.classList.toggle('ops-mode-psm', isPsm);
       document.getElementById('pillOthers').className = 'pill ' + (isPsm ? 'soon' : 'active');
       document.getElementById('pillPsm').className = 'pill ' + (isPsm ? 'active' : (state.psmConfigured ? 'soon' : 'soon'));
       document.getElementById('scanCardTitle').innerHTML = isPsm ? 'Scan in <strong>either order</strong> — or type manually' : 'Scan the bill — or type manually';
@@ -3499,30 +3585,49 @@
         return '<option value="' + opsEsc_(n) + '"' + (ops.customer === n ? ' selected' : '') + '>' + opsEsc_(n) + '</option>';
       }).join('');
 
-      if (!ops.customer) {
-        var h = '<div class="cust-head"><h2>All Customers · ' + opsEsc_(opsMonthLabel_(ops.month)) + '</h2></div>';
-        h += '<div class="ops-summary">' + opsSummaryHtml_(list) + '</div>';
-        if (!names.length) { body.innerHTML = h + '<div class="ops-empty">No credit bills in ' + opsEsc_(opsMonthLabel_(ops.month)) + '.</div>'; return; }
-        h += '<div class="cust-list">' + names.map(function(n) {
+      // Customer list: summary cards on mobile; left column of the split view on desktop (>= 960px).
+      function listHtml_(gridClass, withAllRow) {
+        var h = '<div class="cust-list ' + gridClass + '">';
+        if (withAllRow) {
+          h += '<button type="button" class="cust-row cust-all-row' + (ops.customer ? '' : ' selected') + '" onclick="opsPickCustomer(\'\')">' +
+            '<span class="cust-avatar" style="font-size:15px;">&#8721;</span>' +
+            '<span class="cust-main"><span class="cust-name">All Customers</span><br><span class="cust-sub">' + names.length + ' customer' + (names.length === 1 ? '' : 's') + ' · ' + list.length + ' bill' + (list.length === 1 ? '' : 's') + '</span></span>' +
+            '<span class="cust-chev">›</span></button>';
+        }
+        h += names.map(function(n) {
           var g = groups[n] || { bills: [], qty: 0, amt: 0, psm: n === 'PSM' };
           var initial = n === 'PSM' ? 'PSM' : n.charAt(0).toUpperCase();
-          return '<button type="button" class="cust-row' + (g.psm ? ' psm' : '') + '" data-cust="' + opsEsc_(n) + '" onclick="opsPickCustomer(this.getAttribute(\'data-cust\'))">' +
+          return '<button type="button" class="cust-row' + (g.psm ? ' psm' : '') + (ops.customer === n ? ' selected' : '') + '" data-cust="' + opsEsc_(n) + '" onclick="opsPickCustomer(this.getAttribute(\'data-cust\'))">' +
             '<span class="cust-avatar"' + (n === 'PSM' ? ' style="font-size:10px;"' : '') + '>' + opsEsc_(initial) + '</span>' +
             '<span class="cust-main"><span class="cust-name">' + opsEsc_(n) + '</span><br><span class="cust-sub">' + g.bills.length + ' bill' + (g.bills.length === 1 ? '' : 's') + ' · ' + opsLitres_(g.qty) + '</span></span>' +
             '<span class="cust-amt">' + opsInr_(g.amt) + '</span><span class="cust-chev">›</span></button>';
         }).join('') + '</div>';
+        return h;
+      }
+
+      if (!ops.customer) {
+        var h = '<div class="cust-head"><h2>All Customers · ' + opsEsc_(opsMonthLabel_(ops.month)) + '</h2></div>';
+        h += '<div class="ops-summary">' + opsSummaryHtml_(list) + '</div>';
+        if (!names.length) { body.innerHTML = h + '<div class="ops-empty">No credit bills in ' + opsEsc_(opsMonthLabel_(ops.month)) + '.</div>'; return; }
+        h += listHtml_('cust-summary-grid', false);
         h += '<div class="ops-note">Tap a customer to see their bills.</div>';
-        body.innerHTML = h;
+        var ov = '<div class="cust-split"><div class="cust-split-left">' + listHtml_('', true) + '</div><div class="cust-split-right">';
+        ov += '<div class="cust-head"><h2>All Customers · ' + opsEsc_(opsMonthLabel_(ops.month)) + '</h2></div>';
+        ov += '<div class="ops-summary">' + opsSummaryHtml_(list) + '</div>';
+        ov += '<div class="cust-bills-grid">' + list.map(function(b) { return opsBillCardHtml_(b, false); }).join('') + '</div>';
+        ov += '</div></div>';
+        body.innerHTML = '<div class="cust-mobile-only">' + h + '</div><div class="cust-desktop-only">' + ov + '</div>';
         return;
       }
 
       var g2 = groups[ops.customer] || { name: ops.customer, bills: [], qty: 0, amt: 0 };
       var d = '<div class="cust-head"><h2>' + opsEsc_(ops.customer) + ' · ' + opsEsc_(opsMonthLabel_(ops.month)) + '</h2>' +
-        '<button type="button" class="ops-link-btn" onclick="opsPickCustomer(\'\')">‹ All Customers Summary</button></div>';
+        '<button type="button" class="ops-link-btn cust-back" onclick="opsPickCustomer(\'\')">‹ All Customers Summary</button></div>';
       d += '<div class="ops-summary">' + opsSummaryHtml_(g2.bills) + '</div>';
       if (!g2.bills.length) d += '<div class="ops-empty">No bills for ' + opsEsc_(ops.customer) + ' in ' + opsEsc_(opsMonthLabel_(ops.month)) + '.</div>';
-      else d += g2.bills.map(function(b) { return opsBillCardHtml_(b, true); }).join('');
-      body.innerHTML = d;
+      else d += '<div class="cust-bills-grid">' + g2.bills.map(function(b) { return opsBillCardHtml_(b, true); }).join('') + '</div>';
+      body.innerHTML = '<div class="cust-desktop-only"><div class="cust-split"><div class="cust-split-left">' + listHtml_('', true) + '</div><div class="cust-split-right">' + d + '</div></div></div>' +
+        '<div class="cust-mobile-only">' + d + '</div>';
     }
   </script>
 </body>
